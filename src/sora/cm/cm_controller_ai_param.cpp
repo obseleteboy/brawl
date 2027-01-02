@@ -131,6 +131,14 @@ static inline float includeMax(float& upper, float value) {
     return value;
 }
 
+// MATCH-ONLY: places the two lower unread zero stores at +24 and +40 in the frame, below getStageCenter().
+static inline void initUnusedFocusScratch() {
+    Vec3f b;
+    b.m_y = 0.0f;
+    Vec3f a;
+    a.m_z = 0.0f;
+}
+
 // MATCH-ONLY: the original keeps the coordinates in one register for the whole function (same as drawADVShadow).
 #pragma opt_lifetimes off
 // Finds the range that shows the subjects of the camera.
@@ -217,8 +225,10 @@ void cmCameraParam::getViewRangeNormal(cmViewRange* out, const Rect2D* limit) {
     double depth = __fabs(m_eye.m_z);
     float distance = depth;
     if (numFocus > 0) {
-        // BYTES: the target stores this zero vector and never reads it.
-        Vec3f v(0.0f, 0.0f, 0.0f);
+        // BYTES: the target writes three unread zero floats at +56, +24 and +40 in the frame.
+        Vec3f v1;
+        v1.m_x = 0.0f;
+        initUnusedFocusScratch();
         float halfFovy = 0.5f * m_fovy;
         float height = distance * static_cast<float>(tan(0.017453292f * halfFovy));
         lowY -= 0.38f * height;
