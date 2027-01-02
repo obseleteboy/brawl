@@ -712,7 +712,7 @@ struct muAdvSaveDialogState {
 static inline muAdvSaveDialogState getSaveDialogState(muAdvGameOverTask* task) {
     muAdvSaveDialogState state;
     state.m_isOpen = false;
-    if (task->unk2BC.get() != NULL && task->unk2BC->unk1AC == 0) {
+    if (task->unk2BC.get() != NULL && task->unk2BC->m_status == muAdvSaveDialogTask::Pending) {
         state.m_isOpen = true;
     }
     return state;
@@ -774,7 +774,7 @@ void muAdvGameOverTask::controllProc() {
         if (getSaveDialogState(this).m_isOpen) {
             break;
         }
-        if (unk2BC.get() != NULL && unk2BC->unk1B4 != 0) {
+        if (unk2BC.get() != NULL && unk2BC->m_choice != muAdvSaveDialogTask::Save) {
             unk2BC.reset(NULL);
             goto select;
         }
@@ -978,6 +978,9 @@ int muAdvGameOverTask::moveCursor() {
 
 // What the screen was left with: the entry the cursor was on (the quit entry counts as 4 or 5: with or without saving).
 s32 muAdvGameOverTask::getSelection() const {
+    // MATCH-ONLY: declaring the two dialog values first keeps the inlined selection in r0 in state 0x1DA.
+    muAdvSaveDialogTask::Status state;
+    muAdvSaveDialogTask::Choice option;
     s32 selection = unk234[unk22C];
     if (selection == 1) {
         if (!unk1B0) {
@@ -985,9 +988,11 @@ s32 muAdvGameOverTask::getSelection() const {
         } else {
             muAdvSaveDialogTask* dialog = unk2BC.get();
             if (dialog != NULL) {
-                if (dialog->unk1AC == 1) {
+                state = dialog->m_status;
+                if (state == muAdvSaveDialogTask::Done) {
                     selection = 5;
-                    if (dialog->unk1B4 == 0) {
+                    option = dialog->m_choice;
+                    if (option == muAdvSaveDialogTask::Save) {
                         selection = 4;
                     }
                 }
@@ -1181,9 +1186,9 @@ static inline void copyWords(s32* dst, const s32* src, int count) {
 extern "C" void* fn_33_2B24(muAdvSaveDialogTask* self, const muAdvSaveDialogParam* param) {
     __ct__Q27utility12StandardMenuFPCciQ25Heaps8HeapType(self, (const char*)lbl_33_data_3E8, (u8)param->m_padNo, 0x2B);
     *(u8**)((u8*)self + 0x3C) = lbl_33_data_420;
-    self->unk1AC = 0;
+    self->m_status = muAdvSaveDialogTask::Pending;
     self->unk1B0 = (u8)param->m_padNo;
-    self->unk1B4 = 1;
+    self->m_choice = muAdvSaveDialogTask::Skip;
     self->unk1C4 = param->m_unk1C;
     self->unk1C8 = nw4r::g3d::ResFile(param->m_resFile);
     self->unk1CC = param->m_msgData;
@@ -1247,9 +1252,9 @@ extern "C" void fn_33_2CC0(void) {}
 extern muAdvGameOverWords<3> lbl_33_data_408;   // { 0, 1, 2 }
 extern muAdvGameOverWords<3> lbl_33_data_414;   // { 0, 2, 3 }
 
-static inline void setCursor(muAdvSaveDialogTask* self, int cursor) {
-    self->unk1D0->setFrameMatCol(static_cast<int>(cursor != 0));
-    self->unk1B4 = cursor;
+static inline void setCursor(muAdvSaveDialogTask* self, muAdvSaveDialogTask::Choice cursor) {
+    self->unk1D0->setFrameMatCol(static_cast<int>(cursor != muAdvSaveDialogTask::Save));
+    self->m_choice = cursor;
 }
 
 static inline void attachLines(muAdvSaveDialogTask* self, const s32* lines, const s32* nodes) {
@@ -1277,7 +1282,7 @@ extern "C" void fn_33_2CC4(muAdvSaveDialogTask* self) {
     setVisAnim(self->unk1D0.get(), 0);
     setClrAnim(self->unk1D0.get(), 0);
     self->unk1D0->m_modelAnim->m_anmObjMatClrRes->SetUpdateRate(0.0f);
-    setCursor(self, self->unk1B4);
+    setCursor(self, self->m_choice);
     self->unk1D4.reset(MuMsg::create(1, Heaps::MenuInstance, Heaps::MenuResource));
     self->unk1D4->allocMsgBuf(0x100, 3);
     self->unk1D4->setMsgData(self->unk1CC);

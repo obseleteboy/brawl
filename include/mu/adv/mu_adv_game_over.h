@@ -34,9 +34,12 @@ class tySealListDataManager;
 // ones of mu_adv_game_over.cpp, so only the layout is here. HYPOTHESIS: the meaning of the fields.
 class muAdvSaveDialogTask : public utility::StandardMenu {
 public:
-    s32 unk1AC;                         // 0x1AC the dialog is done
+    enum Status { Pending, Done };
+    enum Choice { Save, Skip };
+
+    Status m_status;                    // 0x1AC
     s32 unk1B0;                         // 0x1B0 the pad that is used
-    s32 unk1B4;                         // 0x1B4 the entry the cursor is on (0: save, 1: do not save)
+    Choice m_choice;                    // 0x1B4
     s32 unk1B8[3];                      // 0x1B8 the lines of the message file that are shown
     u8 unk1C4;                          // 0x1C4
     nw4r::g3d::ResFile unk1C8;          // 0x1C8 the models
