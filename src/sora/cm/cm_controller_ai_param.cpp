@@ -212,7 +212,8 @@ void cmCameraParam::getViewRangeNormal(cmViewRange* out, const Rect2D* limit) {
     if (numFocus > 0) {
         // BYTES: the target stores this zero vector and never reads it.
         Vec3f v(0.0f, 0.0f, 0.0f);
-        float height = distance * static_cast<float>(tan(0.017453292f * (0.5f * m_fovy)));
+        float halfFovy = 0.5f * m_fovy;
+        float height = distance * static_cast<float>(tan(0.017453292f * halfFovy));
         lowY -= 0.38f * height;
         highY += 0.1f * height;
         // MATCH-ONLY: keep the lower margin in its own register until the negation.
