@@ -12217,7 +12217,10 @@ mo_melee/sora_melee/wn/wn_fox_land_master_events.cpp:
 	.text       start:0x00317AB8 end:0x0031815C
 
 mo_melee/sora_melee/wn/after_events/wn_fox_land_master.cpp:
-	.text       start:0x0031815C end:0x003190B0
+	.text       start:0x0031815C end:0x00318E44
+
+mo_melee/sora_melee/wn/wn_fox_land_master_kinetic_mediator.cpp:
+	.text       start:0x00318E44 end:0x003190B0
 
 mo_melee/sora_melee/so/so_instance_manager_add_soAnimCmdControlUnit_7.cpp:
 	.text       start:0x003190B0 end:0x00319258

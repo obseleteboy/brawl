@@ -20,8 +20,18 @@ class soKineticUpdateEnergyHolderHelper {
 public:
     typedef Transactor TransactorType;
     soKineticAttributeMask m_flag;
+#ifdef WN_FOX_LAND_MASTER_UNIT
+    soKineticUpdateEnergyHolderHelper(soKineticAttributeMask flag);
+#else
     soKineticUpdateEnergyHolderHelper(soKineticAttributeMask flag) : m_flag(flag) { }
+#endif
 };
+
+#ifdef WN_FOX_LAND_MASTER_UNIT
+// BYTES: the Landmaster unit emits the holder constructor after all nine mediator methods.
+template <typename Transactor>
+soKineticUpdateEnergyHolderHelper<Transactor>::soKineticUpdateEnergyHolderHelper(soKineticAttributeMask flag) : m_flag(flag) { }
+#endif
 
 // Interface of the mediator (vtable at the start of soKineticMediatorImpl); there is no virtual destructor.
 class soKineticMediator {
