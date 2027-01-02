@@ -1303,6 +1303,7 @@ sora/nt/nt_shared.cpp:
 sora/nt/nt_tr.cpp:
 	.text       start:0x80143ACC end:0x80146278
 	.data       start:0x8045E7E8 end:0x8045F1D8
+	.sdata      start:0x8059E740 end:0x8059E748
 	.sbss       start:0x805A03A8 end:0x805A03B0
 	.sdata2     start:0x805A2B50 end:0x805A2B68
 
@@ -1942,6 +1943,7 @@ nw4r/g3d/g3d_draw1mat1shp.cpp:
 nw4r/g3d/g3d_calcview.cpp:
 	.text       start:0x801A2010 end:0x801A4D08
 	.rodata     start:0x8040AAB8 end:0x8040AAD8
+	.sdata      start:0x8059E8F0 end:0x8059E8F8
 	.sdata2     start:0x805A3340 end:0x805A3348
 
 nw4r/g3d/g3d_dcc.cpp:
@@ -3135,6 +3137,7 @@ RVL_SDK/bte/btu_hcif.c:
 
 RVL_SDK/bte/btu_init.c:
 	.text       start:0x802435AC end:0x80243704
+	.sdata2     start:0x805A3AA0 end:0x805A3AA8
 
 RVL_SDK/bte/gap_api.c:
 	.text       start:0x80243704 end:0x80243764
@@ -3469,6 +3472,10 @@ havok/hkStackTracer.cpp:
 havok/hkThreadMemory.cpp:
 	.text       start:0x8027E5A8 end:0x8027ECC0
 	.data       start:0x80486388 end:0x804863A8
+	.sbss       start:0x805A0EC8 end:0x805A0ED0
+
+havok/hkSingleton.cpp:
+	.sbss       start:0x805A0ED0 end:0x805A0ED8
 
 havok/hkPoolMemory.cpp:
 	.text       start:0x8027ECC0 end:0x8027FF58
@@ -3503,6 +3510,9 @@ havok/hkSocket.cpp:
 	.text       start:0x80280C14 end:0x80280C20
 	.ctors      start:0x804065FC end:0x80406600
 	.sbss       start:0x805A0EE0 end:0x805A0EE8
+
+havok/hkStreambufFactory.cpp:
+	.sbss       start:0x805A0EE8 end:0x805A0EF0
 
 havok/hkStreamReader.cpp:
 	.text       start:0x80280C20 end:0x80280CD4
@@ -4309,6 +4319,7 @@ havok/hkSimpleContactConstraintAtomUtil.cpp:
 havok/hkBallSocketChainData.cpp:
 	.text       start:0x802DA49C end:0x802DAB58
 	.ctors      start:0x804066BC end:0x804066C0
+	.sdata2     start:0x805A4260 end:0x805A4268
 
 havok/hkPoweredChainData.cpp:
 	.text       start:0x802DAB58 end:0x802DBC80

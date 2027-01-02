@@ -1,5 +1,7 @@
 #include <havok/hkThreadMemory.h>
 
+hkThreadMemory* hkThreadMemory::s_instance;
+
 static inline int getRow(int size) {
     // TODO: clean up (the aligned local only switches copy propagation off, as in the original).
     int dummy __attribute__((aligned(16))) = 0;

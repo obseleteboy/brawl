@@ -33,6 +33,8 @@ extern void l2c_init(void);       // fn_8024D538
 extern void sdp_init(void);       // fn_80259668
 extern void btm_sdp_db_init(void); // fn_8023BC98 (clears a chunk of btm_cb and sets up an sdp-ish db)
 
+const BD_ADDR BT_BD_ANY = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
+
 void btu_init_core(void)
 {
 	btm_init();

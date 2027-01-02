@@ -38,7 +38,12 @@ extern "C" void fn_801454A4(u8, int, int);
 extern "C" int fn_8014615C(NtTr*, int, const char*, int);
 
 extern u32 g_NtAIDBitmap;
-extern u8 lbl_8059E742;
+u8 lbl_8059E740 = 3;
+u8 lbl_8059E741 = 1;
+u8 lbl_8059E742 = 0xFF;
+u8 lbl_8059E743 = 0xFF;
+u8 lbl_8059E744 = 0xFF;
+u8 lbl_8059E745 = 0xFF;
 
 extern u8 lbl_805A0410[4];
 extern u8 lbl_805A0414;

@@ -1003,7 +1003,7 @@ using nw4r::math::MTX34;
 
 
 // {0, 1}: supplies the last column of the 3x3 rows
-extern "C" const f32 lbl_8059E8F0[2];
+extern "C" f32 lbl_8059E8F0[2] = { 0.0f, 1.0f };
 
 // MTX33Mult from the map: the upper 3x3 of a * b as a MTX33. Written in assembly in the original (a PSMTXConcat without the
 // translation column): it saves only the scalar halves of f14, f15 and f31, which the compiler never does.
