@@ -38,20 +38,10 @@ public:
     soArrayList<BaseItem*, 64> m_itemArrayList;
 };
 
-// HYPOTHESIS: the global item value accesser (bss 0x71C8) has a float getter at vtable offset 0x1C taking the module accesser, parameter id and a default.
-struct ItValueAccesserHyp {
-    u32 unk0;
-    virtual void unk08();
-    virtual void unk0C();
-    virtual float getCommonFloat(soModuleAccesser* accesser, int id, int unk);
-    virtual int getCommonInt(soModuleAccesser* accesser, int id, int unk);
-    virtual void unk18();
-    virtual float getFloat(soModuleAccesser* accesser, int id, int unk);
-    virtual int getInt(soModuleAccesser* accesser, int id, int unk);
-};
-extern char g_itValueAccesser[];
-#define itValueAccesserGlobal (*reinterpret_cast<ItValueAccesserHyp*>(g_itValueAccesser))
+extern itValueAccesser g_itValueAccesser;
 
+// Item parameter calls dispatch through the soValueAccesser virtual interface.
+static inline soValueAccesser& itemValues() { return g_itValueAccesser; }
 #ifndef IT_ITEM_THUNKS
 // HYPOTHESIS: the link event (kind 0x3F) the item sends to its holder when it hit something: the item and its strongest
 // attack power.
@@ -195,9 +185,9 @@ public:
         } else if (static_cast<int>(param) > 19999) {                                               \
             return ELSE;                                                                            \
         } else if (static_cast<int>(param) < 1999) {                                                \
-            return itValueAccesserGlobal.getCommonFloat(&item->getEmbeddedModuleAccesser(), param, 0); \
+            return itemValues().getVariableFloatCore(item->getEmbeddedModuleAccesser(), param, 0); \
         }                                                                                           \
-        return itValueAccesserGlobal.getFloat(&item->getEmbeddedModuleAccesser(), param, 0); \
+        return itemValues().getConstantFloatCore(&item->getEmbeddedModuleAccesser(), param, 0); \
     }
 #define IT_PARAM_INT(NAME, ELSE)                                                                   \
     static inline int NAME(BaseItem* item, u32 param) {                                            \
@@ -214,9 +204,9 @@ public:
         } else if (static_cast<int>(param) < 19999) {                                              \
             return static_cast<int>(ELSE);                                                         \
         } else if (static_cast<int>(param) < 21999) {                                              \
-            return itValueAccesserGlobal.getCommonInt(&item->getEmbeddedModuleAccesser(), param, 0);            \
+            return itemValues().getVariableIntCore(&item->getEmbeddedModuleAccesser(), param, 0);            \
         }                                                                                          \
-        return itValueAccesserGlobal.getInt(&item->getEmbeddedModuleAccesser(), param, 0);                      \
+        return itemValues().getConstantIntCore(&item->getEmbeddedModuleAccesser(), param, 0);                      \
     }
 
 IT_PARAM_FLOAT(paramFloatC, item->getParamInt(param))
@@ -639,12 +629,12 @@ void BaseItem::activate(itCreate* create) {
     bool isUsePhysics = m_customizer->isUsePhysics(this);
     int noFile = s_noPhysicsFile;
     m_physicsModule.constructController(m_resourceModule.getResourceIdAccesser()->getAnmResId(), isUsePhysics ? 0 : noFile, noFile, 0, noFile, NULL, 0, -1);
-    m_motionTable = soArrayContractibleTable<const soMotionData>(static_cast<const soMotionData*>(getIndefinite(0xA7F9)), itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B77, 0));
-    m_statusTable = soArrayContractibleTable<const soStatusData>(static_cast<const soStatusData*>(getIndefinite(0xA7FA)), itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B78, 0));
-    m_motionCmdTable1 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA801)), itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B77, 0));
-    m_motionCmdTable2 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA802)), itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B77, 0));
-    m_motionCmdTable3 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA803)), itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B77, 0));
-    m_statusCmdTable = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA804)), itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B78, 0));
+    m_motionTable = soArrayContractibleTable<const soMotionData>(static_cast<const soMotionData*>(getIndefinite(0xA7F9)), itemValues().getConstantIntCore(&moduleAccesser, 0x5B77, 0));
+    m_statusTable = soArrayContractibleTable<const soStatusData>(static_cast<const soStatusData*>(getIndefinite(0xA7FA)), itemValues().getConstantIntCore(&moduleAccesser, 0x5B78, 0));
+    m_motionCmdTable1 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA801)), itemValues().getConstantIntCore(&moduleAccesser, 0x5B77, 0));
+    m_motionCmdTable2 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA802)), itemValues().getConstantIntCore(&moduleAccesser, 0x5B77, 0));
+    m_motionCmdTable3 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA803)), itemValues().getConstantIntCore(&moduleAccesser, 0x5B77, 0));
+    m_statusCmdTable = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA804)), itemValues().getConstantIntCore(&moduleAccesser, 0x5B78, 0));
     m_commonCmdTable1 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA7F8)), 0x10);
     m_commonCmdTable2 = soArrayContractibleTable<const acAnimCmdConv*>(static_cast<const acAnimCmdConv**>(getIndefinite(0xA805)), 0x10);
     m_effectModule.unk50 = reinterpret_cast<s32>(getIndefinite(0xA800));
@@ -654,9 +644,9 @@ void BaseItem::activate(itCreate* create) {
     m_teamModule.setHitTeam(create->m_teamNo);
     linkTeamOwner(this, create->m_teamOwnerTaskId);
     reset(create->m_pos, create->m_lr, 0.0f);
-    fn_27_27F4D8(&m_cameraRanges, &m_cameraRange, itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5B, 0), -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5C, 0), itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5D, 0));
+    fn_27_27F4D8(&m_cameraRanges, &m_cameraRange, itemValues().getConstantFloatCore(&moduleAccesser, 0xD5B, 0), -itemValues().getConstantFloatCore(&moduleAccesser, 0xD5C, 0), itemValues().getConstantFloatCore(&moduleAccesser, 0xD5D, 0));
     m_cameraModule.resetCameraRange(0);
-    fn_27_27F520(&m_cameraClipSpheres, &m_cameraClipSphere, itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5E, 0), itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5F, 0));
+    fn_27_27F520(&m_cameraClipSpheres, &m_cameraClipSphere, itemValues().getConstantFloatCore(&moduleAccesser, 0xD5E, 0), itemValues().getConstantFloatCore(&moduleAccesser, 0xD5F, 0));
     Vec2f safePos;
     float safePosY = create->m_safePos->m_y;
     float safePosX = create->m_safePos->m_x;
@@ -716,11 +706,11 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     soWorkManageModuleImpl& work = m_workManageModule;
     work.clearAll(2);
     work.clearAll(1);
-    work.setFloat(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD72, 0), Instance::Work::Float_Hp);
+    work.setFloat(itemValues().getConstantFloatCore(&moduleAccesser, 0xD72, 0), Instance::Work::Float_Hp);
     work.setFloat(0.001f, Instance::Work::Float_Scale_Anim_Min);
     work.setFloat(1.0f, Instance::Work::Float_Scale_Anim_Max);
     work.setFloat(1.0f, Instance::Work::Float_Scale_Anim_Now);
-    work.setFloat(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD71, 0), Instance::Work::Float_Base_Scale);
+    work.setFloat(itemValues().getConstantFloatCore(&moduleAccesser, 0xD71, 0), Instance::Work::Float_Base_Scale);
     work.setFloat(-1.0f, Instance::Work::Float_Inhaled_Count);
     work.setInt(-1, Instance::Work::Int_Life_Time_Max);
     work.setInt(-1, Instance::Work::Int_Life_Time);
@@ -731,8 +721,8 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     work.setInt(-1, Instance::Work::Int_Scale_Anim_Counter_Limit);
     work.setInt(-1, Instance::Work::Int_Target_Task_Id);
     work.setInt(-1, Instance::Work::Int_Child_Task_Id);
-    work.setInt(itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B71, 0), Instance::Work::Int_Hit_Kind);
-    work.setInt(itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6B, 0), Instance::Work::Int_Trait_Flag);
+    work.setInt(itemValues().getConstantIntCore(&moduleAccesser, 0x5B71, 0), Instance::Work::Int_Hit_Kind);
+    work.setInt(itemValues().getConstantIntCore(&moduleAccesser, 0x5B6B, 0), Instance::Work::Int_Trait_Flag);
     int haveNodeIndex = *static_cast<int*>(getIndefinite(0xA806));
     if (isUseOuterRes()) {
         int nodeIndex = m_modelModule.getNodeId("HaveN");
@@ -747,7 +737,7 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     work.setInt(-1, Instance::Work::Int_Throw_Frame);
     work.setInt(-1, Instance::Work::Int_Attack_Serial_Id);
     work.setInt(-1, Instance::Work::Int_Attack_Kind);
-    work.setInt(itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B7A, 0), Instance::Work::Int_Rotate_Node_Index);
+    work.setInt(itemValues().getConstantIntCore(&moduleAccesser, 0x5B7A, 0), Instance::Work::Int_Rotate_Node_Index);
     work.onFlag(Instance::Work::Flag_Vanish);
     m_modelModule.setTransNNodeId(m_modelModule.getNodeId("TransN"));
     m_modelModule.setScaleZ(m_customizer->isUseScaleZ(this) ? g_soWorld->m_8 : 1.0f);
@@ -755,7 +745,7 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     m_effectModule.ignoreScaleZ((scaleTrait >> 28) & 1);
     const s32& eatTrait = static_cast<const soArray<s32>&>(m_intWorks).at(8);
     work.setFlag((eatTrait & 0x84C00) == 0, Instance::Work::Flag_Eatable);
-    int syncScale = itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6D, 0);
+    int syncScale = itemValues().getConstantIntCore(&moduleAccesser, 0x5B6D, 0);
     m_effectModule.setSyncScale(syncScale == 1);
     m_areaModule.clean();
     int areaNodeIndex = 0;
@@ -775,19 +765,19 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
         if (area.m_nodeIndex != 0) {
             area.m_shapeFlag.m_mask |= soAreaData::SHAPE_MASK_FOLLOW_NODE;
         }
-        if (-1.0f == itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD53, 0) && -1.0f == itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD54, 0)) {
-            area.m_range.m_x = 2.0f * itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5D, 0);
-            area.m_range.m_y = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5B, 0) + itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5C, 0);
+        if (-1.0f == itemValues().getConstantFloatCore(&moduleAccesser, 0xD53, 0) && -1.0f == itemValues().getConstantFloatCore(&moduleAccesser, 0xD54, 0)) {
+            area.m_range.m_x = 2.0f * itemValues().getConstantFloatCore(&moduleAccesser, 0xD5D, 0);
+            area.m_range.m_y = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5B, 0) + itemValues().getConstantFloatCore(&moduleAccesser, 0xD5C, 0);
             area.m_offsetPos.m_x = 0.0f;
-            float down = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5C, 0);
+            float down = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5C, 0);
             area.m_offsetPos.m_y = 0.5f * area.m_range.m_y + -down;
         } else {
-            float height = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD53, 0) - itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD54, 0);
-            float width = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD56, 0) - itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD55, 0);
+            float height = itemValues().getConstantFloatCore(&moduleAccesser, 0xD53, 0) - itemValues().getConstantFloatCore(&moduleAccesser, 0xD54, 0);
+            float width = itemValues().getConstantFloatCore(&moduleAccesser, 0xD56, 0) - itemValues().getConstantFloatCore(&moduleAccesser, 0xD55, 0);
             area.m_range.m_x = width;
             area.m_range.m_y = height;
-            area.m_offsetPos.m_x = 0.5f * width + itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD55, 0);
-            area.m_offsetPos.m_y = 0.5f * height + itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD54, 0);
+            area.m_offsetPos.m_x = 0.5f * width + itemValues().getConstantFloatCore(&moduleAccesser, 0xD55, 0);
+            area.m_offsetPos.m_y = 0.5f * height + itemValues().getConstantFloatCore(&moduleAccesser, 0xD54, 0);
         }
         m_areaInstances.push(soAreaInstance());
     }
@@ -811,10 +801,10 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     color.b = 0x40;
     color.a = 0x80;
     m_areaModule.setAreaDbgColor(1, color);
-    int pickUpKind = itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6A, 0);
+    int pickUpKind = itemValues().getConstantIntCore(&moduleAccesser, 0x5B6A, 0);
     bool isPickUp = pickUpKind != 0 && pickUpKind != 1;
     m_isPickUpArea = isPickUp;
-    bool isHeavy = itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B69, 0) == 0;
+    bool isHeavy = itemValues().getConstantIntCore(&moduleAccesser, 0x5B69, 0) == 0;
     if (isPickUp) {
         soAreaData& area = m_areaDatas[2];
         area.m_shapeType = soAreaInstance::Shape_Rectangle;
@@ -830,10 +820,10 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
         if (areaNodeIndex != 0) {
             area.m_shapeFlag.m_mask |= soAreaData::SHAPE_MASK_FOLLOW_NODE;
         }
-        area.m_offsetPos.m_x = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD57, 0);
-        area.m_offsetPos.m_y = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD58, 0);
-        area.m_range.m_x = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD59, 0);
-        area.m_range.m_y = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5A, 0);
+        area.m_offsetPos.m_x = itemValues().getConstantFloatCore(&moduleAccesser, 0xD57, 0);
+        area.m_offsetPos.m_y = itemValues().getConstantFloatCore(&moduleAccesser, 0xD58, 0);
+        area.m_range.m_x = itemValues().getConstantFloatCore(&moduleAccesser, 0xD59, 0);
+        area.m_range.m_y = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5A, 0);
         m_areaInstances.push(soAreaInstance());
     }
     soSet<soAreaData> areaSet;
@@ -843,7 +833,7 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     m_areaModule.activate(m_taskId);
     m_areaModule.setLogOverThrough(true);
     m_jostleModule.unk10();
-    if (0.0f == itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD53, 0) && 0.0f == itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD54, 0)) {
+    if (0.0f == itemValues().getConstantFloatCore(&moduleAccesser, 0xD53, 0) && 0.0f == itemValues().getConstantFloatCore(&moduleAccesser, 0xD54, 0)) {
         work.offFlag(Instance::Work::Flag_Disable_Jostle);
         m_jostleModule.setByte47(0);
         m_jostleModule.setByte48(true);
@@ -863,7 +853,7 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     if (hitData != NULL && (isUseOuterRes() || itManager::getInstance()->isUseItemModel(m_kind))) {
         moduleAccesser.getCollisionHitModule().add(static_cast<soSet<soCollisionHitData>*>(hitData), 0);
         moduleAccesser.getCollisionHitModule().activate(static_cast<int>(gfTask::getTaskId()), pos->m_x, m_postureModule.getScale(), m_situationModule.getKind(), lr);
-    } else if (itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD49, 0) > 0.0f) {
+    } else if (itemValues().getConstantFloatCore(&moduleAccesser, 0xD49, 0) > 0.0f) {
         soCollisionHitData data;
         data.m_startOffsetPos.m_x = 0.0f;
         data.m_startOffsetPos.m_y = 0.0f;
@@ -871,7 +861,7 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
         data.m_endOffsetPos.m_x = 0.0f;
         data.m_endOffsetPos.m_y = 0.0f;
         data.m_endOffsetPos.m_z = 0.0f;
-        data.m_size = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD49, 0);
+        data.m_size = itemValues().getConstantFloatCore(&moduleAccesser, 0xD49, 0);
         data.m_nodeIndex = 0;
         data.m_part = 0;
         data.m_height = soCollisionHitData::Height_Low;
@@ -905,16 +895,16 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     }
     m_modelModule.setScale(work.getFloat(Instance::Work::Float_Base_Scale));
     m_kineticModule.m_kineticFlag = m_customizer->getKineticFlags(this);
-    m_kineticModule.setSlopeType(static_cast<itParam::SlopeType>(itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6E, 0)));
+    m_kineticModule.setSlopeType(static_cast<itParam::SlopeType>(itemValues().getConstantIntCore(&moduleAccesser, 0x5B6E, 0)));
     m_groundModule.clean();
     void* groundData = getIndefinite(0xA7FD);
     if (groundData != NULL) {
         m_groundModule.setup(groundData, m_taskId, 0);
     } else {
-        float side = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5D, 0);
-        float down = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5C, 0);
+        float side = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5D, 0);
+        float down = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5C, 0);
         down = -down;
-        float up = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5B, 0);
+        float up = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5B, 0);
         m_groundShapeData.m_kind = soGroundShapeImpl::Shape_Rhombus;
         m_groundShapeData.m_f4 = up;
         m_groundShapeData.m_f8 = down;
@@ -933,7 +923,7 @@ void BaseItem::reset(Vec3f* pos, float lr, float) {
     int activeState;
     int pri;
     int advPri;
-    int cameraKind = itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B70, 0);
+    int cameraKind = itemValues().getConstantIntCore(&moduleAccesser, 0x5B70, 0);
     switch (cameraKind) {
         case 1:
         case 3:
@@ -1778,10 +1768,10 @@ bool BaseItem::searchTarget(int* taskId, Vec3f* pos, int type) {
         if (controller == NULL) {
             return false;
         }
-        size = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5E, 0);
+        size = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5E, 0);
         size *= m_modelModule.getScale();
         size = itApplyScale(m_postureModule.getScale(), size);
-        float offsetY = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5F, 0);
+        float offsetY = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5F, 0);
         const Rect2D& range = controller->unk16C;
         float radiusX = size + 2.0f * (range.m_right - range.m_left);
         float radiusY = offsetY + (size + 2.0f * (range.m_down - range.m_up));
@@ -1799,7 +1789,7 @@ bool BaseItem::searchTarget(int* taskId, Vec3f* pos, int type) {
         if (controller == NULL) {
             return false;
         }
-        size = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5E, 0);
+        size = itemValues().getConstantFloatCore(&moduleAccesser, 0xD5E, 0);
         size *= m_modelModule.getScale();
         float margin = 15.0f + itApplyScale(m_postureModule.getScale(), size);
         const Rect2D& range = controller->unk16C;
@@ -2003,7 +1993,7 @@ void BaseItem::notifyEventChangeStatus(int statusKind, int prevStatusKind, const
             int activeState;
             int pri;
             u8 advPri;
-            int mode = itValueAccesserGlobal.getInt(&this->moduleAccesser, 0x5B70, 0);
+            int mode = itemValues().getConstantIntCore(&this->moduleAccesser, 0x5B70, 0);
             switch (mode) {
             case 1:
             case 3:
@@ -2061,8 +2051,8 @@ void BaseItem::notifyEventChangeStatus(int statusKind, int prevStatusKind, const
         if (statusKind == Status::Lost || statusKind == Status::Born) {
             if (prevStatusKind == Status::Throw && statusKind == Status::Born && work->getInt(Instance::Work::Int_Throw_Frame) > 0) {
                 work->onFlag(Status::Work::Flag_Use_Speed_Power);
-                m_collisionAttackModule.setPowerAddStatus(itValueAccesserGlobal.getFloat(&this->moduleAccesser, 0xD6F, 0));
-                m_collisionAttackModule.setPowerSpeedStatus(itValueAccesserGlobal.getFloat(&this->moduleAccesser, 0xD70, 0));
+                m_collisionAttackModule.setPowerAddStatus(itemValues().getConstantFloatCore(&this->moduleAccesser, 0xD6F, 0));
+                m_collisionAttackModule.setPowerSpeedStatus(itemValues().getConstantFloatCore(&this->moduleAccesser, 0xD70, 0));
             }
             m_collisionHitModule.setWhole(3, 0);
             setPickUpAreaRequest(false);
@@ -2164,8 +2154,8 @@ void BaseItem::processUpdate() {
         if (m_collisionAttackModule.getPowerSpeedStatus() <= 0.0f &&
             m_workManageModule.isFlag(Status::Work::Flag_Use_Speed_Power) &&
             (getTrait() & 0x4C00) == 0) {
-            m_collisionAttackModule.setPowerAddStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, itValueAccesser::Specialized_Param_Float_Throw_Power_Speed_Add, 0));
-            m_collisionAttackModule.setPowerSpeedStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, itValueAccesser::Specialized_Param_Float_Throw_Power_Speed_Mul, 0));
+            m_collisionAttackModule.setPowerAddStatus(itemValues().getConstantFloatCore(&moduleAccesser, itValueAccesser::Specialized_Param_Float_Throw_Power_Speed_Add, 0));
+            m_collisionAttackModule.setPowerSpeedStatus(itemValues().getConstantFloatCore(&moduleAccesser, itValueAccesser::Specialized_Param_Float_Throw_Power_Speed_Mul, 0));
         }
     }
     m_customizer->onProcessUpdate(this);
@@ -2309,12 +2299,12 @@ void BaseItem::processFixPosition() {
                 }
                 if (scaled) {
                     float power = m_collisionAttackModule.getPowerMulStatus();
-                    float mul = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD62, 0);
+                    float mul = itemValues().getConstantFloatCore(&moduleAccesser, 0xD62, 0);
                     m_collisionAttackModule.setPowerMulStatus(power * mul);
                 }
                 if ((getTrait() & 0x815D01) == 0) {
-                    int limit = itValueAccesserGlobal.getInt(&moduleAccesser, 0x59DA, 0);
-                    if (reflectCount >= limit || (reflectCount > 1 && randi(100) < itValueAccesserGlobal.getInt(&moduleAccesser, 0x59DB, 0))) {
+                    int limit = itemValues().getConstantIntCore(&moduleAccesser, 0x59DA, 0);
+                    if (reflectCount >= limit || (reflectCount > 1 && randi(100) < itemValues().getConstantIntCore(&moduleAccesser, 0x59DB, 0))) {
                         m_statusModule.changeStatusRequest(6, &moduleAccesser);
                         return;
                     }
@@ -2329,8 +2319,8 @@ void BaseItem::processFixPosition() {
         if (soSlow::getInstance()->isEstimate() == 1 && (life = work->getInt(0x1000000A)) > 0) {
             work->setInt(--life, 0x1000000A);
             if (moduleAccesser.getStatusModule().getStatusKind() != 2) {
-                int a = itValueAccesserGlobal.getInt(&moduleAccesser, 0x59DD, 0);
-                int b = itValueAccesserGlobal.getInt(&moduleAccesser, 0x59DC, 0);
+                int a = itemValues().getConstantIntCore(&moduleAccesser, 0x59DD, 0);
+                int b = itemValues().getConstantIntCore(&moduleAccesser, 0x59DC, 0);
                 int diff = life - (b - a);
                 if (life == 0) {
                     m_collisionHitModule.setWhole(0, 0);
@@ -2410,7 +2400,7 @@ void BaseItem::processGameProc() {
         soWorkManageModuleImpl* work = &m_workManageModule;
         if (isCheckDead(work) && m_customizer->isSafe(this)) {
             // MATCH-ONLY: the comma and the type of the local keep its register apart from the flags below.
-            s32 deadMode = (0, itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B74, 0));
+            s32 deadMode = (0, itemValues().getConstantIntCore(&moduleAccesser, 0x5B74, 0));
             if (deadMode != 0 && moduleAccesser.getStatusModule().getStatusKind() != 6) {
                 Vec3f posCheck = m_postureModule.getPos();
                 int dead = soGroundUtil::checkDeadArea(&posCheck, 0.0f, 0.0f);
@@ -2472,8 +2462,8 @@ void BaseItem::updateLifeTime() {
         if (shifted <= 5 && ((1 << shifted) & 0x31) != 0) {
             counts = false;
         }
-        if ((counts && itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6F, 0) == 1 &&
-             lifeTime < itValueAccesserGlobal.getInt(&moduleAccesser, 0x59D9, 0)) ||
+        if ((counts && itemValues().getConstantIntCore(&moduleAccesser, 0x5B6F, 0) == 1 &&
+             lifeTime < itemValues().getConstantIntCore(&moduleAccesser, 0x59D9, 0)) ||
             work->isFlag(Instance::Work::Flag_Auto_Play_Lost_Effect)) {
             bool prev = m_unk3D24 != 0;
             if (vanish == 0 && !work->isFlag(Instance::Work::Flag_Auto_Play_Lost_Effect)) {
@@ -2645,7 +2635,7 @@ bool BaseItem::notifyEventCollisionAttackCheck(u32 hitMask) {
     }
     soWorkManageModuleImpl* work = &m_workManageModule;
     if (m_strongestAttackPower != 0.0f) {
-        int hitMode = itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B75, 0);
+        int hitMode = itemValues().getConstantIntCore(&moduleAccesser, 0x5B75, 0);
         if (hitMode != 0 && 0 < m_hitStopFrames) {
             m_moduleAccesser->getStopModule().setHitStopFrame(m_hitStopFrames, 0);
             if (hitMode == 2) {
@@ -2665,7 +2655,7 @@ bool BaseItem::notifyEventCollisionAttackCheck(u32 hitMask) {
         if ((hitMask & 2) != 0) {
             work->onFlag(0x22000003);
             if (moduleAccesser.getStatusModule().getStatusKind() == 5 &&
-                (static_cast<u32>(itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6C, 0)) & 0x10) != 0) {
+                (static_cast<u32>(itemValues().getConstantIntCore(&moduleAccesser, 0x5B6C, 0)) & 0x10) != 0) {
                 m_kineticModule.characterBound(&moduleAccesser, false);
             }
         }
@@ -2706,7 +2696,7 @@ bool BaseItem::notifyEventCollisionAttackCheck(u32 hitMask) {
 // Lost/status 6 or 7 cases, bounced back off the shield or, in the air, bounced on the ground.
 bool BaseItem::onShield() {
     soWorkManageModuleImpl* work = &m_workManageModule;
-    int mode = itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B73, 0);
+    int mode = itemValues().getConstantIntCore(&moduleAccesser, 0x5B73, 0);
     if (mode == 1) {
         m_statusModule.changeStatusRequest(6, &moduleAccesser);
         return true;
@@ -2740,7 +2730,7 @@ bool BaseItem::onShield() {
 // makes it vanish instead of flying back.
 bool BaseItem::onReflect() {
     soWorkManageModuleImpl* work = &m_workManageModule;
-    int mode = itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B72, 0);
+    int mode = itemValues().getConstantIntCore(&moduleAccesser, 0x5B72, 0);
     if (mode != 0) {
         work->offFlag(0x22000003);
         m_moduleAccesser->getPostureModule().reverseLr();
@@ -2783,139 +2773,6 @@ bool BaseItem::onReflect() {
     return false;
 }
 
-// After the search box found something: depending on what it touched (a shield, a reflector, a plain target) the item is
-// lost, knocked back or reflected. Returns true when the item reacted.
-bool BaseItem::notifyEventCollisionSearchCheck() {
-    if (static_cast<u32>(m_searchHitTaskId) == 0xFFFFFFFF) {
-        return false;
-    }
-    u32 flags = m_collisionSearchModule.isInflict();
-    if ((flags & 0x10) != 0) {
-        m_statusModule.changeStatusRequest(6, &moduleAccesser);
-        return true;
-    }
-    if (static_cast<u32>(m_15672) != 0xFFFFFFFF && (flags & 8) != 0) {
-        if (m_moduleAccesser->getReflectModule().isReflect() && onReflect()) {
-            return true;
-        }
-    } else if (static_cast<u32>(m_15676) != 0xFFFFFFFF && (flags & 4) != 0) {
-        if (m_15681 != 0 && itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B73, 0) == 3 &&
-            (getTrait() & 0x8000) != 0) {
-            m_workManageModule.onFlag(0x22000005);
-            if (m_customizer->onNotifyEventCollisionSearchCheck(this, m_searchHitTaskId, searchHitCollisionIndex, &m_searchHitPos)) {
-                return true;
-            }
-        }
-        if (onShield()) {
-            return true;
-        }
-    } else {
-        m_workManageModule.onFlag(0x22000005);
-        if (m_customizer->onNotifyEventCollisionSearchCheck(this, m_searchHitTaskId, searchHitCollisionIndex, &m_searchHitPos)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Link events: the item reacts to being dropped (event 2), to the death of a linked object and to the touch events.
-// HYPOTHESIS: event kinds 0x37/0x38 are only known by number, and event 0x38 carries a float.
-struct UnkLinkEvent38 : public soLinkEventArgs {
-    float unk8; // 0x8
-};
-void BaseItem::notifyEventLink(soLinkEventArgs* eventInfo, soModuleAccesser* moduleAccesser, StageObject* other, int linkNo) {
-    StageObject::notifyEventLink(eventInfo, moduleAccesser, other, linkNo);
-    m_customizer->onNotifyEventLink(this, eventInfo, moduleAccesser, other, linkNo);
-    switch (eventInfo->m_eventKind) {
-    case 2: {
-        u32 taskId;
-        soWorkManageModuleImpl* work = &m_workManageModule;
-        if (linkNo == 4) {
-            taskId = other->m_taskId;
-            if (taskId == work->getInt(Instance::Work::Int_Target_Task_Id)) {
-                work->setInt(-1, Instance::Work::Int_Target_Task_Id);
-            }
-            if (m_linkModule.isLink(Link::No_Target)) {
-                m_linkModule.unlink(Link::No_Target);
-            }
-        } else if (linkNo == 3) {
-            m_linkModule.removeModelConstraint(true);
-            if (m_linkModule.isLink(Link::No_Have)) {
-                m_linkModule.unlink(Link::No_Have);
-            }
-            remove();
-        }
-        break;
-    }
-    case 0x37:
-        if (linkNo == 3 && (m_kind == 0xC || m_kind == 0x38)) {
-            setVisibilityWhole(eventInfo->unk5);
-        }
-        break;
-    case 0x38:
-        if (linkNo == 3 && (m_kind == 0xC || m_kind == 0x38)) {
-            Vec3f zero;
-            zero.m_x = 0.0f;
-            zero.m_y = 0.0f;
-            zero.m_z = 0.0f;
-            fall(&zero, static_cast<UnkLinkEvent38*>(eventInfo)->unk8);
-        }
-        break;
-    case 0x3D:
-        if (linkNo == 4) {
-            m_workManageModule.setInt(-1, Instance::Work::Int_Target_Task_Id);
-        } else if (linkNo == 7) {
-            m_createOwnerTaskId = -1;
-        }
-        break;
-    }
-}
-
-bool BaseItem::isTreadPassive() const {
-    return m_customizer->isTreadPassive(const_cast<BaseItem*>(this));
-}
-
-// An info window request restarts the item's anim cmd at the given frame (the same call requestAnimEvent makes).
-void BaseItem::notifyEventInfoWindow(int frame) {
-    m_workManageModule.setInt(frame, Instance::Work::Int_Bound_Flag);
-    m_animCmdModule.resetInterpreter2(0.0f, 5, &moduleAccesser, 1);
-    m_animCmdModule.interpretCmd1(1.0f, 5, &moduleAccesser);
-}
-
-void BaseItem::notifyEventGimmick(soGimmickEventArgs* eventInfo, int* taskId) {
-    m_customizer->onNotifyEventGimmick(this, eventInfo, taskId);
-}
-
-void BaseItem::presentEventGimmick(soGimmickEventArgs* eventInfo, int sendID) {
-    soGimmickEventPresenter presenter(
-        static_cast<soEventManager&>(moduleAccesser.getEventManageModule()).getManageId(),
-        soGimmickEventObserver::m_sendID);
-    presenter.presentEventGimmick(eventInfo, &moduleAccesser, sendID);
-}
-
-// Attaches the item to a model node of another object (e.g. a fighter's hand): the link number 3 is the held link.
-bool BaseItem::setModelConstraint(int taskId, int targetNode, int node) {
-    if (static_cast<u32>(taskId) == 0xFFFFFFFF || static_cast<u32>(targetNode) == 0xFFFFFFFF || static_cast<u32>(node) == 0xFFFFFFFF) {
-        return false;
-    }
-    m_linkModule.removeModelConstraint(true);
-    if (m_linkModule.isLink(Link::No_Have)) {
-        m_linkModule.unlink(Link::No_Have);
-    }
-    bool isLinked = m_linkModule.link(Link::No_Have, taskId);
-    if (!isLinked) {
-        return false;
-    }
-    if (m_customizer->isConstraintHave(this)) {
-        m_linkModule.setModelConstraintPosOrt(Link::No_Have, node, targetNode, 3, true);
-        if (itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6D, 0) == 1) {
-            m_postureModule.setOwnerScale(1.0f);
-            m_linkModule.setAttribute(Link::No_Have, soLinkConnection::Attribute_Reference_Parent_Scale, true);
-        }
-    }
-    return true;
-}
-
 // Lets go of the model node the item is attached to. The item keeps its facing (and its position when asked to).
 void BaseItem::removeModelConstraint(soModuleAccesser* accesser, int statusKind, bool adjustPosture) {
     BaseItem& item = dynamic_cast<BaseItem&>(*accesser->m_stageObject);
@@ -2925,7 +2782,7 @@ void BaseItem::removeModelConstraint(soModuleAccesser* accesser, int statusKind,
         } else {
             accesser->getLinkModule().adjustModelConstraintPosture(2, &Vec3f(0.0f, 0.0f, 0.0f), &Vec3f(0.0f, 0.0f, 0.0f));
         }
-        if (itValueAccesserGlobal.getInt(&item.moduleAccesser, 0x5B6D, 0) == 1) {
+        if (itemValues().getConstantIntCore(&item.moduleAccesser, 0x5B6D, 0) == 1) {
             float scale = 1.0f;
             if ((item.getTrait() & 0x1000) != 0) {
                 scale = accesser->getLinkModule().getLinkScale();
@@ -2968,11 +2825,11 @@ int BaseItem::getTrait() {
 }
 
 float BaseItem::getParam(itValueAccesser::ParamFloat param) {
-    return itValueAccesserGlobal.getFloat(&moduleAccesser, param, 0);
+    return itemValues().getConstantFloatCore(&moduleAccesser, param, 0);
 }
 
 int BaseItem::getParam(itValueAccesser::ParamInt param) {
-    return itValueAccesserGlobal.getInt(&moduleAccesser, param, 0);
+    return itemValues().getConstantIntCore(&moduleAccesser, param, 0);
 }
 
 float BaseItem::getParamFloat(u32 param) {
@@ -2993,9 +2850,9 @@ int BaseItem::getParamInt(u32 param) {
     } else if (static_cast<int>(param) < 19999) {
         return static_cast<int>(paramFloatX(this, param));
     } else if (static_cast<int>(param) < 21999) {
-        return itValueAccesserGlobal.getCommonInt(&moduleAccesser, param, 0);
+        return itemValues().getVariableIntCore(&moduleAccesser, param, 0);
     }
-    return itValueAccesserGlobal.getInt(&moduleAccesser, param, 0);
+    return itemValues().getConstantIntCore(&moduleAccesser, param, 0);
 }
 
 // Pops the item out at the position: a random upward and sideways speed scaled by the item parameters (the mode picks
@@ -3008,12 +2865,12 @@ void BaseItem::appear(Vec3f* position, int mode, float speed) {
     vel.m_z = 0.0f;
     float xSpeed = (0.0f == speed) ? randaf() : speed;
     vel.m_x = xSpeed;
-    float limit = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD50, 0) * 30.0f;
-    if (limit > itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD51, 0)) {
-        limit = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD51, 0);
+    float limit = itemValues().getConstantFloatCore(&moduleAccesser, 0xD50, 0) * 30.0f;
+    if (limit > itemValues().getConstantFloatCore(&moduleAccesser, 0xD51, 0)) {
+        limit = itemValues().getConstantFloatCore(&moduleAccesser, 0xD51, 0);
     }
     limit *= 0.4f;
-    float horizontal = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD6B, 0) * 100.0f;
+    float horizontal = itemValues().getConstantFloatCore(&moduleAccesser, 0xD6B, 0) * 100.0f;
     if (horizontal > 1.0f) {
         horizontal = 1.0f;
     }
@@ -3026,7 +2883,7 @@ void BaseItem::appear(Vec3f* position, int mode, float speed) {
         vel.m_y = 0.0f;
         break;
     case 1:
-        vel.m_y = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD52, 0);
+        vel.m_y = itemValues().getConstantFloatCore(&moduleAccesser, 0xD52, 0);
         break;
     case 2:
         vel.m_y = 0.0f;
@@ -3040,17 +2897,17 @@ void BaseItem::appear(Vec3f* position, int mode, float speed) {
         vel.m_x = 0.0f;
     }
     m_kineticModule.addSpeed(&vel, &moduleAccesser);
-    float spinZ = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4E, 0);
-    float spinY = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4D, 0);
-    float spinX = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4C, 0);
+    float spinZ = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4E, 0);
+    float spinY = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4D, 0);
+    float spinX = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4C, 0);
     Vec3f spin;
     spin.m_x = spinX;
     spin.m_y = spinY;
     spin.m_z = spinZ;
-    float spinMul = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4F, 0);
+    float spinMul = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4F, 0);
     Vec3fScale(&spin, &spin, spinMul);
     m_kineticModule.addRotation(&spin, &moduleAccesser);
-    m_workManageModule.setInt(itValueAccesserGlobal.getInt(&moduleAccesser, 0x59DC, 0), 0x1000000A);
+    m_workManageModule.setInt(itemValues().getConstantIntCore(&moduleAccesser, 0x59DC, 0), 0x1000000A);
     m_collisionHitModule.setWhole(2, 0);
     if (m_areaInstances.size() > 2) {
         m_areaModule.enableArea(2, false, -1);
@@ -3059,7 +2916,7 @@ void BaseItem::appear(Vec3f* position, int mode, float speed) {
 
 // The same pop-out for a given rate along an existing speed (used when the speed was already decided).
 void BaseItem::appear1(Vec3f* speed, float rate) {
-    float gravity = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD50, 0);
+    float gravity = itemValues().getConstantFloatCore(&moduleAccesser, 0xD50, 0);
     float zero = 0.0f;
     if (gravity > zero) {
         float launch = 2.0f * speed->m_y;
@@ -3067,12 +2924,12 @@ void BaseItem::appear1(Vec3f* speed, float rate) {
     } else {
         speed->m_y = zero;
     }
-    float limit = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD50, 0) * 30.0f;
-    if (limit > itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD51, 0)) {
-        limit = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD51, 0);
+    float limit = itemValues().getConstantFloatCore(&moduleAccesser, 0xD50, 0) * 30.0f;
+    if (limit > itemValues().getConstantFloatCore(&moduleAccesser, 0xD51, 0)) {
+        limit = itemValues().getConstantFloatCore(&moduleAccesser, 0xD51, 0);
     }
     limit *= 0.4f;
-    float horizontal = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD6B, 0) * 100.0f;
+    float horizontal = itemValues().getConstantFloatCore(&moduleAccesser, 0xD6B, 0) * 100.0f;
     if (horizontal > 1.0f) {
         horizontal = 1.0f;
     }
@@ -3086,17 +2943,17 @@ void BaseItem::appear1(Vec3f* speed, float rate) {
         speed->m_x = 0.0f;
     }
     m_kineticModule.addSpeed(speed, &moduleAccesser);
-    float spinZ = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4E, 0);
-    float spinY = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4D, 0);
-    float spinX = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4C, 0);
+    float spinZ = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4E, 0);
+    float spinY = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4D, 0);
+    float spinX = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4C, 0);
     Vec3f spin;
     spin.m_x = spinX;
     spin.m_y = spinY;
     spin.m_z = spinZ;
-    float spinMul = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4F, 0);
+    float spinMul = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4F, 0);
     Vec3fScale(&spin, &spin, spinMul);
     m_kineticModule.addRotation(&spin, &moduleAccesser);
-    m_workManageModule.setInt(itValueAccesserGlobal.getInt(&moduleAccesser, 0x59DC, 0), 0x1000000A);
+    m_workManageModule.setInt(itemValues().getConstantIntCore(&moduleAccesser, 0x59DC, 0), 0x1000000A);
     m_collisionHitModule.setWhole(2, 0);
     if (m_areaInstances.size() > 2) {
         m_areaModule.enableArea(2, false, -1);
@@ -3234,14 +3091,14 @@ void BaseItem::setupThrowAttack(float lr, float powerMulStatus, Vec3f* __restric
     spin.m_y = 0.0f;
     spin.m_z = 0.0f;
     if (m_customizer->isUseThrowRotParam(this)) {
-        spin.m_x = -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4C, 0);
-        spin.m_y = -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4D, 0);
-        spin.m_z = -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4E, 0);
+        spin.m_x = -itemValues().getConstantFloatCore(&moduleAccesser, 0xD4C, 0);
+        spin.m_y = -itemValues().getConstantFloatCore(&moduleAccesser, 0xD4D, 0);
+        spin.m_z = -itemValues().getConstantFloatCore(&moduleAccesser, 0xD4E, 0);
         if (direction->m_x < 0.0f) {
             Vec3fScale(&spin, &spin, -1.0f);
         }
     }
-    float speedMul = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4A, 0);
+    float speedMul = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4A, 0);
     float outLr = lr;
     float outPower = powerMulStatus;
     Vec3f speed = *direction * speedMul;
@@ -3269,8 +3126,8 @@ void BaseItem::throwAttack(float lr, Vec3f* velocity, float powerMulStatus) {
             arg.m_y = y;
             arg.m_x = x;
             m_collisionAttackModule.setSpeed(&arg);
-            m_collisionAttackModule.setPowerAddStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD6F, 0));
-            m_collisionAttackModule.setPowerSpeedStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD70, 0));
+            m_collisionAttackModule.setPowerAddStatus(itemValues().getConstantFloatCore(&moduleAccesser, 0xD6F, 0));
+            m_collisionAttackModule.setPowerSpeedStatus(itemValues().getConstantFloatCore(&moduleAccesser, 0xD70, 0));
         }
     }
 }
@@ -3294,8 +3151,8 @@ void BaseItem::throwAttack(Vec3f* pos, float lr, Vec3f* velocity, float powerMul
             arg.m_y = y;
             arg.m_x = x;
             m_collisionAttackModule.setSpeed(&arg);
-            m_collisionAttackModule.setPowerAddStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD6F, 0));
-            m_collisionAttackModule.setPowerSpeedStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD70, 0));
+            m_collisionAttackModule.setPowerAddStatus(itemValues().getConstantFloatCore(&moduleAccesser, 0xD6F, 0));
+            m_collisionAttackModule.setPowerSpeedStatus(itemValues().getConstantFloatCore(&moduleAccesser, 0xD70, 0));
         }
     }
 }
@@ -3318,15 +3175,15 @@ void BaseItem::fall(Vec3f* __restrict velocity, float lr) {
             length = lengthSquared * rsqrtf(lengthSquared);
         }
         if (length >= 0.5f) {
-            spin.m_x = -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4C, 0);
-            spin.m_y = -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4D, 0);
-            spin.m_z = -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4E, 0);
+            spin.m_x = -itemValues().getConstantFloatCore(&moduleAccesser, 0xD4C, 0);
+            spin.m_y = -itemValues().getConstantFloatCore(&moduleAccesser, 0xD4D, 0);
+            spin.m_z = -itemValues().getConstantFloatCore(&moduleAccesser, 0xD4E, 0);
             if (velocity->m_x < 0.0f) {
                 Vec3fScale(&spin, &spin, -1.0f);
             }
         }
     }
-    float speedMul = itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD4A, 0);
+    float speedMul = itemValues().getConstantFloatCore(&moduleAccesser, 0xD4A, 0);
     Vec3f speed = *velocity * speedMul;
     m_postureModule.setLr(lr);
     m_kineticModule.setThrowParam(&speed, &spin, &moduleAccesser, true);
@@ -3336,8 +3193,8 @@ void BaseItem::fall(Vec3f* __restrict velocity, float lr) {
         (getTrait() & 0x4C00) == 0) {
         Vec2f arg(velocity->m_x, velocity->m_y);
         m_collisionAttackModule.setSpeed(&arg);
-        m_collisionAttackModule.setPowerAddStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD6F, 0));
-        m_collisionAttackModule.setPowerSpeedStatus(itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD70, 0));
+        m_collisionAttackModule.setPowerAddStatus(itemValues().getConstantFloatCore(&moduleAccesser, 0xD6F, 0));
+        m_collisionAttackModule.setPowerSpeedStatus(itemValues().getConstantFloatCore(&moduleAccesser, 0xD70, 0));
     }
 }
 
@@ -3537,14 +3394,14 @@ void BaseItem::setOwnerScale(float scale) {
 // The scale of an item that was thrown or dropped by another item follows the owner's scale (or the scale of the link
 // when the owner is carried), but only for items whose scale type says so.
 void BaseItem::updateOwnerScale(BaseItem* owner) {
-    if (itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6D, 0) == 1 &&
-        itValueAccesserGlobal.getInt(&owner->moduleAccesser, 0x5B6D, 0) == 1) {
+    if (itemValues().getConstantIntCore(&moduleAccesser, 0x5B6D, 0) == 1 &&
+        itemValues().getConstantIntCore(&owner->moduleAccesser, 0x5B6D, 0) == 1) {
         setOwnerScale(owner->getLinkOwnerScale());
     }
 }
 
 float BaseItem::getLinkOwnerScale() {
-    if (itValueAccesserGlobal.getInt(&moduleAccesser, 0x5B6D, 0) == 1) {
+    if (itemValues().getConstantIntCore(&moduleAccesser, 0x5B6D, 0) == 1) {
         int held;
         if (moduleAccesser.getStatusModule().getStatusKind() == 2) {
             held = 1;
@@ -3686,11 +3543,7 @@ void itCustomizerInterface::onRenderDebug(BaseItem*) { }
 void itCustomizerInterface::onNotifyEventChangeStatus(BaseItem*, int, int, const soStatusData*, soModuleAccesser*) { }
 bool itCustomizerInterface::onNotifyEventAnimCmd(BaseItem*, acAnimCmd*, soModuleAccesser*, int) { return false; }
 void itCustomizerInterface::onNotifyEventCollisionAttackCheck(BaseItem*, int) { }
-bool itCustomizerInterface::onNotifyEventCollisionSearch(BaseItem*, const soCollisionLog*) { return true; }
-bool itCustomizerInterface::onNotifyEventCollisionSearchCheck(BaseItem*, int, u8, Vec3f*) { return false; }
-void itCustomizerInterface::onNotifyEventLink(BaseItem*, void*, soModuleAccesser*, StageObject*, int) { }
 bool itCustomizerInterface::onNotifyEventCaptureStatus(BaseItem*) { return false; }
-void itCustomizerInterface::onNotifyEventGimmick(BaseItem*, soGimmickEventArgs*, int*) { }
 void itCustomizerInterface::onUpdateKinetic(BaseItem*) { }
 void itCustomizerInterface::onUpdateAiDir(BaseItem*, Vec2f*, Vec2f*, Vec2f*, Vec2f*) { }
 void itCustomizerInterface::onUpdateAiMove(BaseItem*, Vec2f*, Vec2f*, Vec2f*) { }
@@ -3708,14 +3561,12 @@ bool itCustomizerInterface::onReflect(BaseItem*) { return false; }
 void itCustomizerInterface::onPreBound(BaseItem*, Vec2f*, BaseItem::BoundMask) { }
 bool itCustomizerInterface::onRemoveModelConstraint(BaseItem*, int) { return true; }
 bool itCustomizerInterface::onEnumFighter(BaseItem*, Fighter*) { return true; }
-bool itCustomizerInterface::isTreadPassive(BaseItem*) { return false; }
 bool itCustomizerInterface::isUseTurnDamage(BaseItem*) { return false; }
 bool itCustomizerInterface::isUseSpeedDamage(BaseItem*) { return true; }
 bool itCustomizerInterface::isUseShake(BaseItem*) { return true; }
 bool itCustomizerInterface::isUseScaleZ(BaseItem*) { return true; }
 bool itCustomizerInterface::isUseThrowRotParam(BaseItem*) { return true; }
 bool itCustomizerInterface::isSafe(BaseItem*) { return true; }
-bool itCustomizerInterface::isConstraintHave(BaseItem*) { return true; }
 bool itCustomizerInterface::isReferenceControlerHave(BaseItem*) { return false; }
 itParam::KineticFlag itCustomizerInterface::getKineticFlags(BaseItem*) { return itParam::KineticFlag(0); }
 bool itCustomizerInterface::isUsePhysics(BaseItem*) { return false; }
