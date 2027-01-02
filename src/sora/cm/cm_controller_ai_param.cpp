@@ -120,6 +120,17 @@ static inline Vec3f getStageCenter() {
     return center;
 }
 
+// Keep the clamped coordinate for the vertical focus range as well as extending the bounds.
+static inline float includeMin(float& lower, float value) {
+    lower = psMinInPlace(lower, value);
+    return value;
+}
+
+static inline float includeMax(float& upper, float value) {
+    upper = psMaxInPlace(upper, value);
+    return value;
+}
+
 // MATCH-ONLY: the original keeps the coordinates in one register for the whole function (same as drawADVShadow).
 #pragma opt_lifetimes off
 // Finds the range that shows the subjects of the camera.
@@ -177,17 +188,13 @@ void cmCameraParam::getViewRangeNormal(cmViewRange* out, const Rect2D* limit) {
             corner.m_x = pos.m_x + range.m_left * scale;
             corner.m_y = pos.m_y + range.m_down * scale;
             clampPoint(&corner, limit);
-            float left = corner.m_x;
-            float bottom = corner.m_y;
-            minX = psMinInPlace(minX, left);
-            minY = psMinInPlace(minY, bottom);
+            includeMin(minX, corner.m_x);
+            float bottom = includeMin(minY, corner.m_y);
             corner.m_x = pos.m_x + range.m_right * scale;
             corner.m_y = pos.m_y + range.m_up * scale;
             clampPoint(&corner, limit);
-            float top = corner.m_y;
-            float right = corner.m_x;
-            maxX = psMaxInPlace(maxX, right);
-            maxY = psMaxInPlace(maxY, top);
+            includeMax(maxX, corner.m_x);
+            float top = includeMax(maxY, corner.m_y);
             if (it->m_stateB == 3 || it->m_stateB == 2) {
                 lowY = psMinInPlace(lowY, bottom);
                 highY = psMaxInPlace(highY, top);
