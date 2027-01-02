@@ -1,111 +1,12 @@
-#define SO_VISIBILITY_WHOLE_BOOL
-#define IT_VEC2F_DEFAULT_OUT_OF_LINE
-#define IT_GENERAL_FLAG_OOL
-#define IT_GENERAL_FLAG_DEFAULT
-#define IT_SET_MANAGE_ID_OOL
-#define IT_ITEM_OBSERVER_CTORS
-#define SO_GLOW_MODULE_ATTACK_API
-#define IT_PARAM_CUSTOMIZE_CTOR_OOL
-#define IT_CONTROLLER_LINK_CTOR_OOL
-#define IT_ANIM_PACK_CTOR_OOL
-#define IT_RESOURCE_ACCESSER_DTOR_INLINE
-#define MT_VEC3F_OPERATOR_MUL_FRESH_REGS
-#define MT_VEC3F_SCALE_XY_IN_PLACE
-#define MT_VEC3F_SUB_FRESH_REGS
-#define IT_CLAMP_POINT_Z_FIRST
 // BaseItem: the base class of every item (food, bombs, capsules, trophies' stand-ins, Pokeballs, ...). It is a
 // StageObject that carries its own module set inline and asks an itCustomizer (one per item kind) for the behavior that
 // differs between kinds: most of the small members below just forward to a module that is embedded in the item or to
 // the customizer.
 //
 // Unit boundary (sora_melee): .text 0x27F4D8-0x29065C (item.cpp: the camera helpers, BaseItem and the weak helpers its
-// constructor instantiates).
+// constructor instantiates). The collision callbacks and team methods now link from it_item_collision.cpp and it_item_team.cpp.
 
-#define IT_GEN_SHEET_KIND_INLINE_CTOR // the item sheets are built inline here
-#define SO_JOSTLE_MODULE_SET_PRIORITY_ARG
-#define IT_RESOURCE_MODULE_REF_BASE // the item resource module refers to another module when the item borrows one
-#define IT_CUSTOMIZER_BOOL_HOOKS // the default hooks below return values, see it/item.h
-#define MT_VEC3F_MUL_INLINE // paired-single Vec3f scale, as in the original code
-#define IT_ANIM_CMD_CONTROL_UNIT_CTOR_OOL
-#define FT_FIGHTER_ANIMCMD_LONG // StageObject::notifyEventAnimCmd takes a long
-#define SO_ANIM_CMD_ARG_LIST_FLOAT
-#define SO_ANIM_CMD_REGIST_GENERAL_FLAG
-#define MT_VEC3F_LENGTH_SQ_PLAIN
-#define MT_VEC3F_ADD_ASSIGN_IN_PLACE
-#define MT_VEC3F_ADD_FRESH_REGS
-#define MT_VEC3F_ADD_FRESH_REGS_LEFT_FIRST
-#define IT_ITEM_COLLISION_SEARCH_LOG_CONST // the search log of the handler is const, see it/item.h
-#define IT_GENERAL_WORK_CTOR_OOL
-#define IT_KINETIC_MODULE_IMPL_FULL
-#define IT_GENERAL_FLAG_DTOR
-#define SO_ARRAY_LIST_CTOR_FLAG
-#define SO_ARRAY_SPLIT_VECTOR_CTOR
-#define SO_ARRAY_VECTOR_ELEMENT_CTOR_SIGNED_LOOP
-#define SO_LINK_MODULE_IMPL_FULL
-#define SO_PHYSICS_MODULE_IMPL_FULL
-#define SO_SOUND_3D_GENERATOR_ACCESSER_FULL
-#include <it/it_clamp_point.h>
-#include <it/item.h>
-#include <gf/gf_slow_manager.h>
-#define SO_GIMMICK_EVENT_PRESENTER_INLINE
-#include <so/so_gimmick_event_presenter.h>
-#undef SO_GIMMICK_EVENT_PRESENTER_LOCAL_STORE
-#undef SO_GIMMICK_EVENT_PRESENTER_INLINE
-#include <so/sound/so_sound_module_impl.h>
-#include <so/collision/so_collision_shield_module_impl.h>
-#include <so/collision/so_collision_search_module_impl.h>
-#include <so/collision/so_collision_hit_module_impl.h>
-#include <mt/mt_prng.h>
-#include <math.h>
-#include <so/ground/so_ground_util.h>
-#include <mt/mt_common.h>
-#include <so/area/so_area_enviroment_element_checker_impl.h>
-#include <so/so_slow.h>
-#include <cm/cm_camera_controller.h>
-#include <gf/gf_task.h>
-#include <ft/ft_util.h>
-#include <gf/gf_task_scheduler.h>
-#include <ft/ft_manager.h>
-#include <so/so_external_value_accesser.h>
-#include <nw4r/g3d/g3d_scnmdl.h>
-#include <so/effect/so_effect_module_impl.h>
-#include <so/model/so_model_module_impl.h>
-#include <so/visibility/so_visibility_module_simple.h>
-#include <so/team/so_team.h>
-#include <so/event/so_event_manage_module_impl.h>
-#include <so/work/so_work_manage_module_impl.h>
-#include <so/work/so_general_work.h>
-#include <so/param/so_param_customize_module_impl.h>
-#include <so/controller/so_controller_module_link_ref.h>
-#include <so/team/so_team_impl.h>
-#include <so/model/so_model_virtual_node.h>
-#include <it/it_resource_id_accesser_impl.h>
-#include <it/it_status_uniq_process.h>
-#include <so/resource/so_resource_module_ref.h>
-#include <so/article/so_generate_article_manage_module.h>
-#include <so/color/so_color_blend_module_impl.h>
-#include <so/shadow/so_shadow_module_impl.h>
-#include <so/physics/so_physics_module_impl.h>
-#include <so/reflect/so_reflect_module_impl.h>
-#include <so/damage/so_damage_util_actor.h>
-#include <so/camera/so_camera_subject.h>
-#include <so/camera/so_camera_module_impl.h>
-#include <so/jostle/so_jostle_module.h>
-#include <it/it_resource_module_impl.h>
-#include <it/it_archive.h>
-#include <it/it_create.h>
-#include <so/motion/so_motion_module_impl.h>
-#include <so/situation/so_situation_module_impl.h>
-#include <so/catch/so_catch_module.h>
-#include <so/so_world.h>
-#include <ft/fighter.h>
-#include <ft/ft_owner.h>
-#include <ft/ft_external_value_accesser.h>
-#include <so/anim/so_anim_cmd_arg_list.h>
-#include <cm/cm_controller_ai.h>
-#include <st/stage.h>
-#include <mt/mt_trig.h>
-#undef SO_PHYSICS_MODULE_IMPL_FULL
+#include <it/it_item_unit.h>
 
 // MATCH-ONLY: it_manager.h cannot be included here (its customizer declarations disagree with the bool hooks of
 // itCustomizerInterface below), so the two itManager members BaseItem uses are declared on their own.
@@ -327,23 +228,6 @@ IT_PARAM_FLOAT(paramFloatA, paramIntA(item, param))
 IT_PARAM_FLOAT(paramFloatY, item->getParamInt(param))
 IT_PARAM_INT(paramIntY, paramFloatY(item, param))
 IT_PARAM_FLOAT(paramFloatX, paramIntY(item, param))
-
-// Links the item to its team owner (link number 6): the owner's article attack power multiplier and glow attack are taken over.
-static inline void linkTeamOwner(BaseItem* item, int ownerTaskId) {
-    if (item->m_linkModule.isLink(6)) {
-        item->m_linkModule.unlink(6);
-    }
-    item->m_linkModule.link(6, ownerTaskId);
-    if (item->m_linkModule.isLink(6)) {
-        float powerMul = item->m_moduleAccesser->getLinkModule().getOwnerAttackPowerMulArticle(6);
-        item->m_moduleAccesser->getCollisionAttackModule().setPowerMul2nd(powerMul);
-        if (item->m_linkModule.isParentGlow(6)) {
-            int glowAttack = item->m_linkModule.getParentWeaponGlowAttack(6);
-            item->m_glowModule.setGlowAttack(glowAttack);
-            item->m_linkModule.setAttribute(6, static_cast<soLinkConnection::Attribute>(10), true);
-        }
-    }
-}
 
 // Fills the camera range of an item from its size and returns it as a set of one range.
 extern "C" soSet<soCameraRange>* fn_27_27F4D8(soSet<soCameraRange>* out, soCameraRange* range, float up, float down, float side) {
@@ -768,7 +652,7 @@ void BaseItem::activate(itCreate* create) {
     m_customizer->onConstruct(this);
     m_teamModule.setTeam(create->m_teamNo, true);
     m_teamModule.setHitTeam(create->m_teamNo);
-    setTeamOwnerTaskId(create->m_teamOwnerTaskId);
+    linkTeamOwner(this, create->m_teamOwnerTaskId);
     reset(create->m_pos, create->m_lr, 0.0f);
     fn_27_27F4D8(&m_cameraRanges, &m_cameraRange, itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5B, 0), -itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5C, 0), itValueAccesserGlobal.getFloat(&moduleAccesser, 0xD5D, 0));
     m_cameraModule.resetCameraRange(0);
@@ -1728,9 +1612,9 @@ bool BaseItem::notifyEventAnimCmd(acAnimCmd* acmd, soModuleAccesser* moduleAcces
         int teamNo = args.getInt(1);
         StageObject* owner = castTask<StageObject>(ownerTaskId);
         if (owner != NULL) {
-            setTeamOwnerTaskId(soExternalValueAccesser::getTeamOwnerId(owner));
+            linkTeamOwner(this, soExternalValueAccesser::getTeamOwnerId(owner));
         } else {
-            setTeamOwnerTaskId(-1);
+            linkTeamOwner(this, -1);
             m_teamModule.setTeam(teamNo, true);
             m_teamModule.setHitTeam(teamNo);
         }
@@ -2869,7 +2753,6 @@ bool BaseItem::onReflect() {
         }
         m_moduleAccesser->getTeamModule().setTeam(team, true);
         int owner = m_moduleAccesser->getReflectModule().getTaskId();
-        m_teamModule.setTeamOwnerId(owner);
         linkTeamOwner(this, owner);
         Vec3f mirror(-1.0f, 1.0f, 1.0f);
         m_moduleAccesser->getKineticModule().mulSpeed(&mirror, soKineticEnergy::AttributeFlag(1));
@@ -2898,68 +2781,6 @@ bool BaseItem::onReflect() {
         }
     }
     return false;
-}
-
-void BaseItem::notifyEventCollisionShield(soCollisionAttackModule*, float, soCollisionLog*, int, float, float, soModuleAccesser*) { }
-
-void BaseItem::notifyEventCollisionShieldSearch(soCollisionSearchModule*, soCollisionLog*, u32, soModuleAccesser*) { }
-
-bool BaseItem::notifyEventCollisionShieldCheck() {
-    return false;
-}
-
-void BaseItem::notifyEventCollisionReflector(soCollisionAttackModule*, float, soCollisionLog*, int, float, float, soModuleAccesser*) { }
-
-void BaseItem::notifyEventCollisionReflectorSearch(soCollisionSearchModule*, soCollisionLog*, u32, soModuleAccesser*) { }
-
-bool BaseItem::notifyEventCollisionReflectorCheck() {
-    int soundId = m_workManageModule.getInt(0x1000001A);
-    if (soundId != 0) {
-        m_soundModule.playSE(static_cast<SndID>(soundId), false, false, 0);
-    }
-    return false;
-}
-
-// A search box (the item looks for targets) touched something: remember what it touched, except the hits that must be
-// ignored (the same shield / reflector hit again, or an attack that does no damage and cannot be countered).
-// HYPOTHESIS: the attack data is only read through the offsets (+0 power, +0x38 bit 5 flag).
-void BaseItem::notifyEventCollisionSearch(const soCollisionLog* collisionLog, soModuleAccesser* moduleAccesser) {
-    u8 kind = collisionLog->m_kind;
-    if (kind == 3) {
-        if (static_cast<u32>(m_15672) == static_cast<u32>(collisionLog->m_taskId)) {
-            return;
-        }
-    } else if (kind == 2) {
-        if (static_cast<u32>(m_15676) == static_cast<u32>(collisionLog->m_taskId)) {
-            return;
-        }
-    } else if (kind == 0) {
-        gfTask* task = gfTaskScheduler::getInstance()->getTaskById(
-            static_cast<gfTask::Category>(collisionLog->m_taskCategory), collisionLog->m_taskId);
-        if (task != NULL) {
-            StageObject& attacker = dynamic_cast<StageObject&>(*task);
-            soCollisionAttackModule* attack = soExternalValueAccesser::getCollisionAttackModule(&attacker);
-            int* data = reinterpret_cast<int*>(attack->getData(collisionLog->m_collsionIndex, collisionLog->m_isAbsolute));
-            if (data[0] <= 0 && ((static_cast<u32>(data[14]) >> 5) & 1) != 0) {
-                return;
-            }
-        }
-    }
-    if (m_customizer->onNotifyEventCollisionSearch(this, collisionLog)) {
-        m_searchHitTaskId = collisionLog->m_taskId;
-        searchHitCollisionIndex = collisionLog->m_collsionIndex;
-        m_searchHitPos.m_x = collisionLog->m_pos.m_x;
-        m_searchHitPos.m_y = collisionLog->m_pos.m_y;
-        m_searchHitPos.m_z = collisionLog->m_pos.m_z;
-        m_15672 = collisionLog->m_kind == 3 ? m_searchHitTaskId : -1;
-        if (collisionLog->m_kind == 2) {
-            m_15676 = collisionLog->m_kind == 2 ? m_searchHitTaskId : -1;
-            m_15681 = ftUtil::isCounterShield(collisionLog);
-        } else {
-            m_15676 = -1;
-            m_15681 = 0;
-        }
-    }
 }
 
 // After the search box found something: depending on what it touched (a shield, a reflector, a plain target) the item is
@@ -3307,7 +3128,6 @@ void BaseItem::have(int taskId, int node, int playerIndex) {
             result = setModelConstraint(taskId, node, nodeIndex);
             if (result != 0) {
                 if (taken) {
-                    m_teamModule.setTeamOwnerId(taskId);
                     linkTeamOwner(this, taskId);
                     updateLogAttackInfo();
                     if (playerIndex >= 0) {
@@ -3651,43 +3471,6 @@ void BaseItem::lotCreate(itGenId genId, const Vec2f* offset) {
             work->onFlag(Status::Work::Flag_Lot_Create_Bomb);
         }
     }
-}
-
-void BaseItem::setTeamOwnerTaskId(int taskId) {
-    m_teamModule.setTeamOwnerId(taskId);
-    linkTeamOwner(this, taskId);
-}
-
-// Takes over the team and the team owner of another item.
-void BaseItem::setTeamOwnerTaskId(BaseItem* other) {
-    int ownerTaskId = other->m_teamModule.getTeamOwnerId();
-    int otherTeamNo = other->m_teamModule.getTeam()->getNo();
-    int hitTeamNo = m_teamModule.getHitTeam()->getNo();
-    int teamNo = m_teamModule.getTeam()->getNo();
-    if (teamNo == hitTeamNo) {
-        m_teamModule.setHitTeam(otherTeamNo);
-    }
-    m_teamModule.setTeam(otherTeamNo, true);
-    m_teamModule.setTeamOwnerId(ownerTaskId);
-    linkTeamOwner(this, ownerTaskId);
-}
-
-// The hit team follows the team until the two are told apart; then the team is set and announced.
-void BaseItem::setTeam(int team) {
-    int hitTeamNo = m_teamModule.getHitTeam()->getNo();
-    int teamNo = m_teamModule.getTeam()->getNo();
-    if (teamNo == hitTeamNo) {
-        m_teamModule.setHitTeam(team);
-    }
-    m_teamModule.setTeam(team, true);
-}
-
-int BaseItem::getTeamNo() {
-    return m_teamModule.getTeam()->getNo();
-}
-
-int BaseItem::getTeamOwnerTaskId() {
-    return m_teamModule.getTeamOwnerId();
 }
 
 int BaseItem::getBullet() {
