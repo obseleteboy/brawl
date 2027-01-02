@@ -154,13 +154,14 @@ struct Holder {
 };
 
 extern "C" Holder lbl_80532E40;
+Holder lbl_80532E40;
 
 // TODO: cleanup (shape from jj-link/brawl fn_802DAB08)
 extern "C" void fn_802DAB08() {
     int temp_r3;
 
     temp_r3 = (int)hkBallSocketChainData::getVtablehkBallSocketChainData();
-    lbl_80532E40.unk0 = lbl_804121D8;
+    lbl_80532E40.unk0 = (void*)lbl_804121D8;
     lbl_80532E40.unk4 = (void*)hkBallSocketChainData::finishLoadedObjecthkBallSocketChainData;
     lbl_80532E40.unk8 = (void*)::cleanupLoadedObjecthkBallSocketChainData;
     lbl_80532E40.unkC = temp_r3;

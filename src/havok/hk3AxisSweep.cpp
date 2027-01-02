@@ -159,7 +159,7 @@ void hk3AxisSweep::endOverlapCheckMarker(hkBpCheckMarker* markers, hkBpNode* a, 
 // read as plain arrays, so that the loop keeps the lanes in registers.
 extern const hkReal s_quantizationBias[4] = { 65536.0f, 65536.0f, 65536.0f, 65536.0f };
 extern const hkReal s_boundsMin[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-extern hkReal lbl_804888E0[4];
+extern hkReal lbl_804888E0[4] __attribute__((aligned(16))) = { 65532.0f, 65532.0f, 65532.0f, 65532.0f };
 
 // HYPOTHESIS: the axis loops of updateAabbs test the packed Y/Z intervals with this inline. It is the same test as
 // yzDisjoint. BYTES: the order of the locals, the order of the loads and the result kept in nx; yzDisjoint's own form

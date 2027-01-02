@@ -28,6 +28,7 @@ s8 _dev_handle_index[16];
 u8 _chan_active_state[WPAD_MAX_CONTROLLERS];
 OSAlarm _managerAlarm;
 
+u16 lbl_804F9EE0[20];
 DVDDiskID _diskId;
 
 static u8 _scSetting;

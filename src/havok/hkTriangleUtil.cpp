@@ -5,6 +5,8 @@
 #include <havok/hkBase.h>
 #include <havok/hkVector4.h>
 
+extern "C" hkReal lbl_8059EFC8 = 1e-7f;
+
 struct hkTriangleUtil {
     static hkBool isDegenerate(const hkVector4& a, const hkVector4& b, const hkVector4& c, hkReal tolerance);
 };

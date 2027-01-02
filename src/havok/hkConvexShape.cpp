@@ -10,6 +10,8 @@
 #include <havok/hkShapeRayCastInput.h>
 #include <havok/hkShapeType.h>
 
+hkReal hkConvexShapeDefaultRadius = 0.05f;
+
 hkReal hkConvexShape::getMaximumProjection(const hkVector4& direction) const {
     hkVector4 support;
     getSupportingVertex(direction, support);

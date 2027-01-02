@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+unsigned int lbl_80532470[4];
+
 #pragma dont_inline on
 char hkString::toLower(char c) {
     bool upper = false;
