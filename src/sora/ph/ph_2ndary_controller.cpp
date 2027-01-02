@@ -216,7 +216,7 @@ public:
     ph2ndaryContainer(void* owner, ph2ndaryController* controller);
 };
 
-extern ph2ndaryController* lbl_805A0268;
+ph2ndaryController* lbl_805A0268;
 
 ph2ndaryController::ph2ndaryController(void* owner, int a, int b)
     : unk0C(0), unk0D(0), unk0E(0), unk0F(0), unk10(0), unk11(0), unk14(0.0f), unk18(1.0f), unk1C(0), unk20(0), unk24(-1),

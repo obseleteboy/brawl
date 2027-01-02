@@ -93,6 +93,8 @@ extern "C" void dispSubMsg__15muNoticeWndTaskFPCc(muNoticeWndTask* wnd, const ch
 // HYPOTHESIS: map names IfAdvBoss::eraseBoss
 extern "C" void fn_80109540(IfAdvBoss* boss, int index);
 
+IfMngr* g_IfMngr;
+
 IfMngr* IfMngr::create() {
     return new (Heaps::System) IfMngr();
 }

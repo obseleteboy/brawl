@@ -157,8 +157,8 @@ void IfPhoto::createModelByTbl(nw4r::g3d::ResFile* modelFile, const void* table,
     }
 }
 
-// HYPOTHESIS: the message windows of the photo mode, one (0x805A5128 in .sbss2, no owner in the splits).
-extern const IfPhotoMsgSetting lbl_805A5128[1];
+// HYPOTHESIS: the message windows of the photo mode, one (0x805A5128 in .sbss2).
+extern const IfPhotoMsgSetting lbl_805A5128[1] = {};
 
 void IfPhoto::initMsg() {
     MuMsg* msg = MuMsg::create(10, (HeapType)42, 42);

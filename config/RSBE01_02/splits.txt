@@ -700,6 +700,7 @@ sora/ph/ph_2ndary_world.cpp:
 sora/ph/ph_2ndary_controller.cpp:
 	.text       start:0x8008AC5C end:0x80095FC4
 	.sdata      start:0x8059DBF8 end:0x8059DC10
+	.sbss       start:0x805A0268 end:0x805A0270
 	.sdata2     start:0x805A1C98 end:0x805A1D08
 
 sora/ph/ph_shape.cpp:
@@ -976,6 +977,7 @@ sora/if/if_mngr.cpp:
 	.rodata     start:0x80408580 end:0x804085A8
 	.data       start:0x80459CE0 end:0x80459E68
 	.sdata      start:0x8059E1E8 end:0x8059E218
+	.sbss       start:0x805A02D0 end:0x805A02D8
 
 sora/if/if_center.cpp:
 	.text       start:0x800DD528 end:0x800DF7DC
@@ -1017,6 +1019,7 @@ sora/if/if_photo.cpp:
 	.data       start:0x8045B6C0 end:0x8045B848
 	.sdata      start:0x8059E3A0 end:0x8059E3C0
 	.sdata2     start:0x805A2590 end:0x805A25B8
+	.sbss2      start:0x805A5128 end:0x805A5130
 
 sora/if/if_snap_save.cpp:
 	.text       start:0x800F1820 end:0x800F4C34
