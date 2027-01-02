@@ -12817,6 +12817,7 @@ CC008000:WGPIPE
 8045D07C:__vt__9ifAdvTask
 8045D824:__vt__9IfStgedit
 8045D958:__vt__18grCollisionManager
+8045D9E0:__vt__15grCollisionTest
 8045DA18:__vt__22grCollisionTestRhombus
 8045DA50:__vt__21grCollisionTestCircle
 8045DA88:__vt__18grCollShapeRhombus

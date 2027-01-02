@@ -1463,7 +1463,7 @@ config.libs = [
             Object(Matching, "sora/gr/collision/gr_collision_joint.cpp"),
             Object(Matching, "sora/gr/collision/gr_collision_line.cpp"),
             Object(Matching, "sora/gr/collision/gr_collision_line_work.cpp"),
-            Object(NonMatching, "sora/gr/collision/gr_collision_body.cpp"),
+            Object(NonMatching, "sora/gr/collision/gr_collision_body.cpp", extra_cflags=["-RTTI off"]),
             # BYTES: the test vtable has a null RTTI slot, like the two collision shapes.
             Object(Matching, "sora/gr/collision/gr_collision_body_rhombus.cpp", extra_cflags=["-RTTI off"]),
             Object(Matching, "sora/gr/collision/gr_collision_body_circle.cpp", extra_cflags=["-RTTI off"]),

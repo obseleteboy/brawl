@@ -88,7 +88,7 @@ static inline bool hasLine(grCollisionLineWork* lineWork) {
 // HYPOTHESIS: grCollStatus::getTouchLine (main.dol 0x80134524): the line work of a touch id.
 extern "C" grCollisionLineWork* getTouchLineWork__12grCollStatusFQ212grCollStatus7TouchId(grCollStatus* status, int touchId);
 // HYPOTHESIS: a 32-bit accumulator of the time test() takes (profiling).
-extern u32 lbl_805A0368;
+u32 lbl_805A0368;
 
 // A line work whose line, joint and collision are all set, whose joint is active and whose collision is enabled.
 static inline bool isActiveLineWork(grCollisionLineWork* lineWork) {
