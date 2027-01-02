@@ -14,6 +14,7 @@
 #include <snd/snd_system.h>
 #include <so/so_archive_db.h>
 #include <types.h>
+#include <ft/ft_kind_flags.h>
 #include <ut/ut_list.h>
 #include <gf/gf_module.h>
 
@@ -347,8 +348,6 @@ ftDataProvider::ftDataTaskResource* ftDataProvider::searchTask(ftKind kind, int 
 static inline ftDataProvider::ftDataTaskResource* getFreeTask(utList& list) {
     return static_cast<ftDataProvider::ftDataTaskResource*>(list.getNode(0U));
 }
-
-extern const u8 g_ftKindFlags[]; // flags of each fighter kind; bit 1 = has a final smash file, bit 4 = has a MotionEtc file
 
 bool ftDataProvider::req(ftKind kind, int p2, int p3, int resourceType, u8 p5, srHeapType heap, srHeapType subHeap, bool p8) {
     ftDataTaskResource* newTask;

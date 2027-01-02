@@ -1148,7 +1148,7 @@ extern "C" void fn_27_23E45C(stLoaderPlayer* loader) {
                 u32 variation = owner->getCollectionItemVariation(i);
                 u32 kind = owner->getCollectionItemKind(i);
                 // TODO: clean up - one item collection per player follows the first one in gmStageData.
-                collection = &(&g_GameGlobal->m_stageData->m_itemCollection)[loader->m_playerId];
+                collection = &g_GameGlobal->m_stageData->m_itemCollections[loader->m_playerId];
                 if (collection->m_num < 0x100) {
                     collection->m_kinds[collection->m_num] = kind;
                     collection->m_variations[collection->m_num] = variation;

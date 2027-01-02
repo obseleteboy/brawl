@@ -19,10 +19,7 @@
 #include <so/stageobject.h>
 #include <so/templates/so_array_value_ftInstanceManager_InstanceInfo.h>
 #include <types.h>
-
-// MATCH-ONLY: the unit's data is not reproduced in the source yet; the per-kind AI pac flags are read from the
-// original's data label.
-extern const u8 g_ftKindFlags[];
+#include <ft/ft_kind_flags.h>
 
 // HYPOTHESIS: the inline that builds one CPU-capable controller (the arguments are evaluated before the allocation).
 static inline aiInput* createInput(ftEntry* entry, int kind, int state, aiInput* parent, Heaps::HeapType heap) {

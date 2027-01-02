@@ -249,8 +249,12 @@ extern s32 __AXMaxVoices;
 extern s32 __AXNumVoices;
 extern u32 __AXRecDspCycles;
 extern u32 __AXMaxDspCycles;
-extern u32 __AXMixCycles[32];
-extern u32 __AXRmtMixCycles[4];
+static u32 __AXMixCycles[] = {2,   408,  408,  810,  1404, 1404, 1404, 1404,
+                              408, 816,  816,  1218, 1812, 1812, 1812, 1812,
+                              707, 1115, 1115, 1517, 2111, 2111, 2111, 2111,
+                              707, 1115, 1115, 1517, 2111, 2111, 2111, 2111};
+
+static u32 __AXRmtMixCycles[] = {4, 86, 151, 151};
 
 s32 __AXGetNumVoices(void) {
     return __AXNumVoices;

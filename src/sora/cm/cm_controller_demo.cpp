@@ -19,7 +19,8 @@
 
 extern nw4r::ut::LinkList<cmSubject, 0> lbl_8049DEDC;
 extern "C" cmQuake* fn_8009D2DC();
-extern const float lbl_805A1E34; // 0.5f shared with cm_subject.cpp
+// Defined in cm_subject.cpp; followSubject reads its approach rate from there.
+extern const float lbl_805A1E34;
 
 // HYPOTHESIS: the range used without a subject is one writable table: the original has it once at .data 0x0 (-10, 10, 10, -10), read by
 // setTargetType and update.
@@ -208,12 +209,8 @@ static inline Vec3f getSubjectPos(cmSubject* subject) {
     return Vec3f(0.0f, 0.0f, 0.0f);
 }
 
-// MATCH-ONLY: the camera callers inline this routine, but its out-of-line body places the half-way
-// threshold and minimum length before the projection constants. The linker discards the unused copy.
 // The point of the fighter the result camera looks at and its distance to the nearer end of the body.
-#pragma push
-#pragma inline_max_auto_size(2000)
-bool getResultTarget(int playerNo, cmSubject** outSubject, Vec3f* target, float* distance) {
+static inline bool getResultTarget(int playerNo, cmSubject** outSubject, Vec3f* target, float* distance) {
     cmSubject* subject = cmDemoController::getFighterSubject(playerNo);
     *outSubject = subject;
     if (subject == NULL || !subject->m_isLoupeTarget) {
@@ -234,7 +231,6 @@ bool getResultTarget(int playerNo, cmSubject** outSubject, Vec3f* target, float*
     }
     return true;
 }
-#pragma pop
 
 // Brings an angle back into the range from -PI to PI.
 static inline float normalizeAngle(float angle) {
@@ -323,6 +319,8 @@ void cmDemoController::calcCameraPos(Vec3f* eye, Vec3f* at, const Rect2D* screen
     Vec2f maxPos = *offset + Vec2f(range->m_right, range->m_up);
     Vec2f minPos = *offset + Vec2f(range->m_left, range->m_down);
     Vec2f halfSize = Vec2f(screen->m_right - screen->m_left, screen->m_up - screen->m_down) * 0.5f;
+    // Never read: the original declares it (cm_controller_adventure keeps the same local), which pools FLT_MIN here.
+    float minDistance = 1.17549435e-38f;
     Vec2f center = Vec2f(screen->m_left + screen->m_right, screen->m_up + screen->m_down) * 0.25f;
     float tanUp = tan(0.5f * fov + rotation->m_x);
     float tanDown = tan(0.5f * fov - rotation->m_x);
@@ -440,7 +438,6 @@ void cmDemoController::updateResult(float frame, float frames, float deltaFrame)
         currentEye = camera->m_centerPos;
         Vec3f currentAt;
         currentAt = camera->m_targetPos;
-        // MATCH-ONLY: the current value is read into a local.
         float currentFov = camera->unkD0;
         fov = currentFov + rate * (fov - currentFov);
         at = currentAt + (at - currentAt) * rate;
@@ -520,7 +517,6 @@ void cmDemoController::update(float deltaFrame) {
         Vec3f eye;
         Vec3f at;
         calcCameraPos(&eye, &at, &m_screenRange, &m_framedPosition, &m_framedRange, &m_rotation, fov, aspect);
-        // MATCH-ONLY: both rates and the current value are locals, in this order.
         float fovRate = 0.1f * deltaFrame;
         float currentFov = camera->unkD0;
         float rate = 0.15f * deltaFrame;
