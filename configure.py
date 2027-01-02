@@ -1511,6 +1511,7 @@ config.libs = [
             Object(Matching, "sora/vc/vc_boot_param.cpp"),
             Object(Matching, "sora/mt/mt_spline.cpp"),
             Object(NonMatching, "sora/mt/mt_coll2d.cpp"),
+            Object(Matching, "sora/mt/mt_coll3d.cpp"),
             Object(Matching, "sora/ut/ut_bit_array.cpp"),
             Object(Matching, "sora/ut/ut_archive_manager.cpp"),
             Object(Matching, "sora/ip/ip_padconfig.cpp"),

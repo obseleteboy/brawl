@@ -402,8 +402,12 @@ sora/mt/mt_spline.cpp:
 	.sdata2     start:0x805A179C end:0x805A17A8
 
 sora/mt/mt_coll2d.cpp:
-	.text       start:0x800400FC end:0x8004392C
-	.sdata2     start:0x805A17A8 end:0x805A17E0
+	.text       start:0x800400FC end:0x80043898
+	.sdata2     start:0x805A17A8 end:0x805A17D8
+
+sora/mt/mt_coll3d.cpp:
+	.text       start:0x80043898 end:0x8004392C
+	.sdata2     start:0x805A17D8 end:0x805A17E0
 
 sora/mt/mt_prng_log.cpp:
 	.text       start:0x8004392C end:0x80043B18
