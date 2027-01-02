@@ -77,8 +77,24 @@ float mtSqrtf(float x);
 extern "C" void fn_8003E4C0(Matrix* mtx, const nw4r::math::QUAT* q);
 extern "C" void fn_8003ECA0(Matrix* mtx, float x, float y, float z);
 
-extern u8 lbl_8059DC08;
-extern u8 lbl_8059DC09;
+// Default arguments passed by address to the world and controller routines.
+u8 lbl_8059DBF8 = 1;
+u8 lbl_8059DBF9 = 1;
+u8 lbl_8059DBFA = 1;
+f32 lbl_8059DBFC = 8.0f;
+#pragma explicit_zero_data on
+u8 lbl_8059DC00 = 0;
+u8 lbl_8059DC01 = 1;
+u8 lbl_8059DC02 = 1;
+u8 lbl_8059DC03 = 0;
+u8 lbl_8059DC04 = 0;
+u8 lbl_8059DC05 = 0;
+u8 lbl_8059DC06 = 0;
+u8 lbl_8059DC07 = 0;
+#pragma explicit_zero_data reset
+u8 lbl_8059DC08 = 1;
+u8 lbl_8059DC09 = 1;
+
 extern phInterface* lbl_8049DEC8[9];
 
 extern "C" void fn_8003E5B4(Matrix* mtx);
@@ -86,8 +102,6 @@ extern "C" void fn_80082130(ph2ndaryLine* line);
 extern "C" void fn_8008674C(ph2ndaryWorld* self, const Vec2f* a, const Vec2f* b);
 extern "C" int fn_8008270C(ph2ndaryWorld* self, int id, const int* index, const f32* gravity, int arg4, int arg5, int arg6,
                            int arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 otherGroup, int otherId, u8 arg14, u8 arg15);
-extern u8 lbl_8059DBF8;
-extern u8 lbl_8059DBF9;
 static inline bool isNan(f32 value) {
     u32 bits = *(u32*)&value;
     bool result = false;
@@ -126,9 +140,6 @@ static inline void setLineMatrices(ph2ndaryController* self, nw4r::math::MTX34* 
     }
 }
 
-extern u8 lbl_8059DC00;
-extern u8 lbl_8059DBFA;
-extern const f32 lbl_8059DBFC;
 extern "C" void fn_80086694(ph2ndaryWorld* self, const nw4r::math::VEC3* position, const f32* radius);
 extern "C" int fn_80086AC0(ph2ndaryWorld* self, ph2ndaryLine* line, u8 weaponType);
 extern "C" void fn_8009BC34(nw4r::math::MTX34* out, nw4r::math::VEC3 axis, const f32& angle);
@@ -1389,7 +1400,6 @@ int getWeaponLineCount__18ph2ndaryControllerFv(Object*);
 void fn_80095990(Object*, int*);
 void PSMTXIdentity(void*);
 void PSMTXTransApply(void*, void*, float, float, float);
-extern "C" u8 lbl_8059DC01, lbl_8059DC02, lbl_8059DC03, lbl_8059DC04, lbl_8059DC05, lbl_8059DC06, lbl_8059DC07;
 }
 static inline void clearObject(Object* o) {
     for (int i = 0; i < o->count; i++) o->nodes[i]->marked = 0;

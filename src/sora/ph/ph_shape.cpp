@@ -105,11 +105,6 @@ extern "C" void fn_800960C8(int arg0, void** arg1) {
 namespace jj_8009616C {
 extern "C" void GXSetFog(int, unsigned char*, float, float, float, float);
 }
-// Fog colour and parameters (data not recovered yet).
-extern "C" {
-extern unsigned char lbl_805A1D08, lbl_805A1D09, lbl_805A1D0A, lbl_805A1D0B;
-extern float lbl_805A1D0C, lbl_805A1D10, lbl_805A1D14;
-}
 void G3DState_Invalidate(unsigned long flags);
 
 // Sets up the state for drawing the debug lines.
@@ -132,12 +127,8 @@ void phShape::draw() {
     GXSetChanCtrl((GXChannelID)4, 0, (GXColorSrc)0, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
     GXSetNumChans(1);
     GXSetCullMode((GXCullMode)0);
-    unsigned char color[4];
-    color[0] = lbl_805A1D08;
-    color[1] = lbl_805A1D09;
-    color[2] = lbl_805A1D0A;
-    color[3] = lbl_805A1D0B;
-    jj_8009616C::GXSetFog(0, color, lbl_805A1D0C, lbl_805A1D10, lbl_805A1D14, lbl_805A1D10);
+    unsigned char color[4] = {255, 255, 255, 255};
+    jj_8009616C::GXSetFog(0, color, 0.0f, 1000.0f, 1.0f, 1000.0f);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetCurrentMtx(GX_PNMTX0);
