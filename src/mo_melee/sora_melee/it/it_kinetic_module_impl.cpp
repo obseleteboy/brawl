@@ -1035,7 +1035,8 @@ void itKineticModuleImpl::updateNormal(soModuleAccesser* moduleAccesser) {
                     }
                     rot.m_z += angle;
                     if (m_slopeType == itParam::Slope_Slant_Smooth) {
-                        Vec3f next = vec3fInterporateRot(&now, &rot, 0.3f);
+                        const float smoothRate = 0.3f;
+                        Vec3f next = vec3fInterporateRot(&now, &rot, smoothRate);
                         posture.setRot(&next, 0);
                     } else {
                         posture.setRot(&rot, 0);
@@ -1048,29 +1049,34 @@ void itKineticModuleImpl::updateNormal(soModuleAccesser* moduleAccesser) {
                     posture.fixRot();
                     break;
                 case itParam::Slope_Slant_Keep_Y_Rot: {
+                    const float turnStep = 10.0f;
+                    const float turnRate = 0.2f;
+                    const float angleBias = 0.01f;
+                    const float rightAngle = 90.0f;
+                    const float halfTurn = 180.0f;
                     Vec3f diff = posture.getRot(0) - m_unk2F8;
                     float z = diff.m_z;
                     float rad = 0.0174532924f * z;
                     Vec2f dir(0.0f, 0.0f);
                     mtSinCosf(rad, &dir.m_y, &dir.m_x);
-                    float now = 57.29578f * dir.angle(&Vec2f(1.0f, 0.0f)) - 0.01f;
+                    float now = 57.29578f * dir.angle(&Vec2f(1.0f, 0.0f)) - angleBias;
                     float next = 0.0f;
                     bool isTurn = false;
-                    if (now > 90.0f && now < 180.0f) {
+                    if (now > rightAngle && now < halfTurn) {
                         isTurn = true;
-                        next = now - 0.2f * now - 10.0f;
+                        next = now - turnRate * now - turnStep;
                         if (next < 0.0f) {
                             next = 0.0f;
                         }
-                    } else if (now < -90.0f && now > -180.0f) {
+                    } else if (now < -rightAngle && now > -halfTurn) {
                         isTurn = true;
-                        next = 10.0f + (now - 0.2f * now);
+                        next = turnStep + (now - turnRate * now);
                         if (next > 0.0f) {
                             next = 0.0f;
                         }
                     }
                     if (isTurn) {
-                        next += 0.01f;
+                        next += angleBias;
                         diff.m_z = next;
                         posture.setRot(&(diff + m_unk2F8), 0);
                         posture.fixRot();
@@ -1350,20 +1356,24 @@ void itKineticModuleImpl::onProcessMapCorrection(soModuleAccesser* moduleAccesse
         } else {
             length = lengthSq * rsqrtf(lengthSq);
         }
-        if (length < 0.15f) {
-            if (dir.m_y < 0.01f && length < 0.075f) {
-                dir.m_y = -0.15f;
+        // HYPOTHESIS: the minimum ray length and surface offset share a base distance.
+        const float baseDistance = 0.1f;
+        const float minRayLength = baseDistance * 1.5f;
+        const float surfaceOffset = baseDistance + 0.01f;
+        if (length < minRayLength) {
+            if (dir.m_y < 0.01f && length < 0.5f * minRayLength) {
+                dir.m_y = -minRayLength;
             }
             dir.normalize();
-            Vec3fScale(&dir, &dir, 0.15f);
+            Vec3fScale(&dir, &dir, minRayLength);
         }
-        if ((m_unk308 & 1) && dir.m_y < 0.01f && dir.m_y > -0.15f) {
-            dir.m_y = -0.15f;
+        if ((m_unk308 & 1) && dir.m_y < 0.01f && dir.m_y > -minRayLength) {
+            dir.m_y = -minRayLength;
         }
         Vec3f hitPos;
         Vec3f hitNormal;
         if (ground.rayCheck(&prevPos, &dir, &m_unk30C, &hitPos, &hitNormal, true)) {
-            pos = hitPos + hitNormal * 0.11f;
+            pos = hitPos + hitNormal * surfaceOffset;
             pos.m_z = 0.0f;
             posture.setPos(&pos);
             if (!(m_unk308 & 1)) {
