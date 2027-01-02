@@ -216,20 +216,6 @@ public:
         u32 m_msgIndex;                             // 0xC
 
         Unk1C04() : m_on(true), m_count(0), m_object(0), m_msg(0), m_msgIndex(0) { }
-        void unk_update() {
-            if (m_count > 0) {
-                m_count--;
-                if (m_count <= 0 && m_msg != 0) {
-                    m_count = 0;
-                    m_object->setFrameVisible(0.0f);
-                    m_msg->printf(m_msgIndex, "");
-                    m_msg = 0;
-                    if (!m_on) {
-                        m_object->m_sceneModel->DetachFromParent();
-                    }
-                }
-            }
-        }
     };
 
     // One medium as the viewer keeps it: a copy of the drive of the collection (the map has its constructor and destructor).

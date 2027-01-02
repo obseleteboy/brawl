@@ -774,6 +774,21 @@ int muCollectionViewer::getCurSummary(Summary** summary) {
     return 1;
 }
 
+static inline void updateMark(muCollectionViewer::Unk1C04* mark) {
+    if (mark->m_count > 0) {
+        mark->m_count--;
+        if (mark->m_count <= 0 && mark->m_msg != 0) {
+            mark->m_count = 0;
+            mark->m_object->setFrameVisible(0.0f);
+            mark->m_msg->printf(mark->m_msgIndex, "");
+            mark->m_msg = 0;
+            if (!mark->m_on) {
+                mark->m_object->m_sceneModel->DetachFromParent();
+            }
+        }
+    }
+}
+
 void muCollectionViewer::panelMain() {
     switch (m_work->m_panelState) {
     case 0:
@@ -811,13 +826,13 @@ void muCollectionViewer::panelMain() {
     case 10:
         break;
     }
-    m_work->m_unk1C04.unk_update();
-    m_work->m_unk1C14.unk_update();
-    m_work->m_unk1C24.unk_update();
-    m_work->m_unk1C34.unk_update();
-    m_work->m_unk1C44.unk_update();
-    m_work->m_unk1C54.unk_update();
-    m_work->m_unk1C64.unk_update();
+    updateMark(&m_work->m_unk1C04);
+    updateMark(&m_work->m_unk1C14);
+    updateMark(&m_work->m_unk1C24);
+    updateMark(&m_work->m_unk1C34);
+    updateMark(&m_work->m_unk1C44);
+    updateMark(&m_work->m_unk1C54);
+    updateMark(&m_work->m_unk1C64);
 }
 
 void muCollectionViewer::checkBackgroundLoading() {
