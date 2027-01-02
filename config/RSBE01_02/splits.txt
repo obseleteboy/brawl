@@ -3624,6 +3624,7 @@ havok/hkChainBuildJacobian.cpp:
 	extab       start:0x80006600 end:0x80006608
 	extabindex  start:0x80009910 end:0x8000991C
 	.text       start:0x8028FBC8 end:0x80290594
+	.sdata2     start:0x805A3DF8 end:0x805A3E00
 
 havok/hkPoweredChainSolverUtil.cpp:
 	extab       start:0x80006608 end:0x80006678
