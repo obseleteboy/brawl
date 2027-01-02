@@ -61,24 +61,6 @@ extern "C" u64 fn_80052250();
 
 void* lbl_805A02A0;
 muWifiInterfaceTask* g_muWifiInterfaceTask;
-const muWifiErrorMsg lbl_80408488[] = {
-    {0, false},
-    {6, true},
-    {7, true},
-    {8, true},
-    {9, true},
-    {10, true},
-    {11, true},
-    {15, true},
-    {16, true},
-    {13, false},
-    {14, false},
-    {14, false},
-    {14, false},
-    {14, false},
-    {14, false},
-};
-
 u8 lbl_805A02A8;
 
 // The report strings share one pool with the mode table (lbl_80457158). The char lbl_... arrays below are strings whose
@@ -1248,6 +1230,24 @@ s32 muWifiInterfaceTask::exchangeDWCErrorCode(u32 arg0) {
     }
     return 6;
 }
+
+const muWifiErrorMsg lbl_80408488[] = {
+    {0, false},
+    {6, true},
+    {7, true},
+    {8, true},
+    {9, true},
+    {10, true},
+    {11, true},
+    {15, true},
+    {16, true},
+    {13, false},
+    {14, false},
+    {14, false},
+    {14, false},
+    {14, false},
+    {14, false},
+};
 
 u32 muWifiInterfaceTask::getErrorMsgID(int index) {
     return lbl_80408488[index].m_msgId;
