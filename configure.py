@@ -2685,7 +2685,8 @@ config.libs = [
         "cflags": cflags_rel,
         "host": False,
         "objects": [
-            Object(NonMatching, "mo_adv_menu/sora_adv_menu_game_over/mu_adv_game_over.cpp"),
+            Object(Matching, "mo_adv_menu/sora_adv_menu_game_over/mu_adv_game_over.cpp"),
+            Object(Matching, "mo_adv_menu/sora_adv_menu_game_over/mu_adv_save_dialog.cpp"),
         ],
     },
     {

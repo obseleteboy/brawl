@@ -45705,6 +45705,8 @@ CC008000:WGPIPE
 33,5,210:__RTTI__17muAdvGameOverTask
 33,5,3B0:__RTTI__10utListNode
 33,5,3C0:__RTTI__6gfTask
+33,5,408:s_dialogLines
+33,5,414:s_dialogNodes
 33,5,4D0:__RTTI__19muAdvSaveDialogTask
 33,5,500:HomeBtnIcon
 
