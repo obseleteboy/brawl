@@ -1318,7 +1318,7 @@ sora/nt/nt_base.cpp:
 	.text       start:0x80146E44 end:0x80147434
 	.ctors      start:0x80406564 end:0x80406568
 	.data       start:0x8045F4A8 end:0x8045F790
-	.bss        start:0x8049EC60 end:0x8049EC78
+	.bss        start:0x8049EC30 end:0x8049EC78
 	.sdata      start:0x8059E748 end:0x8059E770
 	.sbss       start:0x805A03C8 end:0x805A0430
 

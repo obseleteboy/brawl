@@ -8,6 +8,8 @@
 #include <string.h>
 #include <types.h>
 
+OSMutex lbl_8049EC30;
+OSMutex lbl_8049EC48;
 OSMutex lbl_8049EC60;
 
 // HYPOTHESIS: names and types of the network work area. The four-byte transfer buffer is also used by NtTr.
@@ -49,13 +51,12 @@ extern "C" unsigned char lbl_8059E742;
 extern "C" unsigned char lbl_8059E743;
 extern "C" unsigned char lbl_8059E744;
 extern "C" unsigned char lbl_8059E745;
-extern "C" NtMutexes lbl_8049EC30;
 
 // BYTES: the mutex initializations share a base address.
 #pragma push
 #pragma opt_propagation off
 void NtBase::clearWork() {
-    NtMutexes* base = &lbl_8049EC30;
+    NtMutexes* base = reinterpret_cast<NtMutexes*>(&lbl_8049EC30);
     // BYTES: taking the member pointer keeps the original register for the first mutex.
     OSMutex NtMutexes::*first = &NtMutexes::m0;
     lbl_805A03D0 = 0;

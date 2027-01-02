@@ -170,7 +170,7 @@ void scAdvVisual::start() {
 }
 
 // The movie task of the module (sora_scene bss 0x1790).
-extern adVisual* lbl_1_bss_1790;
+adVisual* lbl_1_bss_1790;
 
 // The frame of the pause model for each type of controller.
 extern const u8 scAdvVisualPauseFrames[8];

@@ -29,7 +29,7 @@ public:
 // The havok system of the game, the minigame (module sora_minigame) and the module object that the scene keeps.
 extern phInterface* lbl_8049DEC8;
 extern csCoinshooter* lbl_20_bss_8;
-extern csSampleModule* lbl_1_bss_60;
+csSampleModule* lbl_1_bss_60;
 
 // The scene of the coin shooter minigame (module sora_scene): starts the havok system and the minigame of sora_minigame.rel
 // and goes back when the minigame is over.

@@ -2,11 +2,6 @@
 
 #include <wn/wn_damage_transactor_actor.h>
 
-extern "C" {
-extern const float lbl_115_rodata_138;
-extern const float lbl_115_rodata_13C;
-}
-
 class wnDiddyBarrelDamageTransactorImpl : public wnDamageTransactorActor {
 public:
     // BYTES: preserve the out-of-line call from the module initializer.
@@ -31,9 +26,9 @@ public:
     virtual bool isCheckGroundDamage(soModuleAccesser*);
     virtual void onGroundDamageAfter(soModuleAccesser*);
     virtual bool onCompositionDamageSpeed(soModuleAccesser*, const soDamage*, Vec2f*, int);
-    virtual float getReactionSub(soModuleAccesser*) { return lbl_115_rodata_138; }
-    virtual float getReactionMul(soModuleAccesser*) { return lbl_115_rodata_13C; }
-    virtual float getDamageMul(soModuleAccesser*) { return lbl_115_rodata_13C; }
+    virtual float getReactionSub(soModuleAccesser*) { return 0.0f; }
+    virtual float getReactionMul(soModuleAccesser*) { return 1.0f; }
+    virtual float getDamageMul(soModuleAccesser*) { return 1.0f; }
     virtual void onLeaveDamageStop(soModuleAccesser*);
 };
 static_assert(sizeof(wnDiddyBarrelDamageTransactorImpl) == 4, "Diddy damage transactor size");

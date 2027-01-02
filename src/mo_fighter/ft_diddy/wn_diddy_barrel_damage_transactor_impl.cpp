@@ -5,11 +5,6 @@
 #include <so/status/so_status_module_impl.h>
 #include <so/damage/so_damage_value_accesser.h>
 
-extern "C" {
-extern const float lbl_115_rodata_138;
-extern const float lbl_115_rodata_13C;
-}
-
 // The damage value parameters of the barrel (the unit's only initialized data, ahead of its vtable).
 // HYPOTHESIS: a table of 22 words; most entries look like status kinds, the meaning of each slot is unknown.
 static s32 s_damageValueParam[22] = {
@@ -27,7 +22,7 @@ bool wnDiddyBarrelDamageTransactorImpl::onDamageChangeStatusRequest(
 ) {
     float damage = moduleAccesser->getWorkManageModule().getFloat(0x21000003) - damageLog->m_damageAdd;
     moduleAccesser->getWorkManageModule().setFloat(damage, 0x21000003);
-    if (damage <= lbl_115_rodata_138) {
+    if (damage <= 0.0f) {
         return moduleAccesser->getStatusModule().changeStatusRequest(2, moduleAccesser);
     }
     return false;
@@ -45,7 +40,7 @@ bool wnDiddyBarrelDamageTransactorImpl::isApplyTurnDamage(soModuleAccesser*) { r
 
 int wnDiddyBarrelDamageTransactorImpl::getDamageHeight(soModuleAccesser*, u8) { return 0; }
 
-float wnDiddyBarrelDamageTransactorImpl::getHitStopMul(soModuleAccesser*) { return lbl_115_rodata_13C; }
+float wnDiddyBarrelDamageTransactorImpl::getHitStopMul(soModuleAccesser*) { return 1.0f; }
 
 bool wnDiddyBarrelDamageTransactorImpl::isSlip(soModuleAccesser*, float) { return false; }
 

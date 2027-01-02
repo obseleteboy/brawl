@@ -15,11 +15,11 @@ public:
 
 // Native tuning block: zero, minimum normal float, unit stick magnitude,
 // radians-to-degrees scale, and a full turn in degrees.
-extern float lbl_122_rodata_40[5];
+extern const float lbl_122_rodata_40[5] = { 0.0f, 1.17549435e-38f, 1.0f, 57.29578f, 360.0f };
 
 #pragma dont_inline on
 void ftSnakeStatusUniqProcessNikitaOperation::execStatus(soModuleAccesser* moduleAccesser) {
-    float* c = lbl_122_rodata_40;
+    const float* c = lbl_122_rodata_40;
     soWorkManageModule& workManage = *moduleAccesser->m_enumerationStart->m_workManageModule;
     float prevY = workManage.getFloat(0x21000005);
     float prevX = workManage.getFloat(0x21000004);
