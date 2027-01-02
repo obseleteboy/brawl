@@ -1197,6 +1197,7 @@ sora/gr/collision/gr_collision_line_work.cpp:
 
 sora/gr/collision/gr_collision_body.cpp:
 	.text       start:0x801173C0 end:0x801256E4
+	.rodata     start:0x804094E8 end:0x80409520
 	.sbss       start:0x805A0368 end:0x805A0370
 
 sora/gr/collision/gr_collision_body_rhombus.cpp:

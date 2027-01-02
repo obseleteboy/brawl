@@ -104,7 +104,10 @@ static inline bool isActiveLineWork(grCollisionLineWork* lineWork) {
 
 // The unit diagonals (+-sqrt(1/2)) the corner touch normals start with: (x, y) pairs for upLeft, upRight, downLeft, downRight
 // (main.dol 0x804094E8).
-extern const float lbl_804094E8[8];
+static const float sCornerNormals[8] = {
+    0.707106f, -0.707106f, -0.707106f, -0.707106f,
+    0.707106f,  0.707106f, -0.707106f,  0.707106f,
+};
 
 static inline void setVec2(Vec2f* vec, const float& x, const float& y) {
     vec->m_x = x;
@@ -225,10 +228,10 @@ void grCollisionTest::resetWork() {
     m_unk10 = 0xFF;
     m_exclusiveLineAttr = m_collStatus->m_exclusiveLineAttr;
     m_unkE = 0;
-    setVec2(&m_collStatus->m_180[0], lbl_804094E8[0], lbl_804094E8[1]);
-    setVec2(&m_collStatus->m_180[1], lbl_804094E8[2], lbl_804094E8[3]);
-    setVec2(&m_collStatus->m_180[2], lbl_804094E8[4], lbl_804094E8[5]);
-    setVec2(&m_collStatus->m_180[3], lbl_804094E8[6], lbl_804094E8[7]);
+    setVec2(&m_collStatus->m_180[0], sCornerNormals[0], sCornerNormals[1]);
+    setVec2(&m_collStatus->m_180[1], sCornerNormals[2], sCornerNormals[3]);
+    setVec2(&m_collStatus->m_180[2], sCornerNormals[4], sCornerNormals[5]);
+    setVec2(&m_collStatus->m_180[3], sCornerNormals[6], sCornerNormals[7]);
     m_collStatus->m_prevCollShape->updateAABBox();
     m_collStatus->m_currentCollShape->updateAABBox();
     clearTouchRecordsAndMask(this);
